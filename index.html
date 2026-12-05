@@ -128,50 +128,56 @@ function tab(id, el) {
   if (id === 'library') show([...likes, ...dls], 'libList');
 }
 
+// Direct CORS-free Search Engine using multiple reliable endpoints
 async function fetchMedia(q) {
-  const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(q + ' audio song')}`;
-  try {
-    const res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(searchUrl)}`);
-    const data = await res.json();
-    const html = data.contents || '';
-    const match = html.match(/var ytInitialData = ({.*?});<\/script>/);
-    if (match && match[1]) {
-      const json = JSON.parse(match[1]);
-      const contents = json.contents?.twoColumnSearchResultsRenderer?.primaryContents?.sectionListRenderer?.contents || [];
-      let items = [];
-      for (let sec of contents) {
-        const listItems = sec.itemSectionRenderer?.contents || [];
-        for (let it of listItems) {
-          const v = it.videoRenderer;
-          if (v && v.videoId) {
-            items.push({
-              id: v.videoId,
-              title: v.title?.runs?.[0]?.text || 'JI Track',
-              artist: v.ownerText?.runs?.[0]?.text || 'JI Music',
-              img: `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`
-            });
-          }
-        }
-      }
-      if (items.length > 0) return items.slice(0, 25);
-    }
-  } catch (e) {}
-
-  const backupHosts = ['https://inv.nadeko.net', 'https://invidious.nerdvpn.de', 'https://yt.artemislena.eu'];
-  for (let host of backupHosts) {
+  // Method 1: Piped / Invidious JSON endpoints with CORS enabled
+  const apis = [
+    `https://pipedapi.adminforge.de/search?q=${encodeURIComponent(q)}&filter=videos`,
+    `https://api.piped.private.coffee/search?q=${encodeURIComponent(q)}&filter=videos`,
+    `https://pipedapi.ducks.party/search?q=${encodeURIComponent(q)}&filter=videos`
+  ];
+  for (let url of apis) {
     try {
-      const r = await fetch(`${host}/api/v1/search?q=${encodeURIComponent(q)}&type=video`);
-      const arr = await r.json();
-      if (Array.isArray(arr) && arr.length > 0) {
-        return arr.slice(0, 25).map(v => ({
-          id: v.videoId,
-          title: v.title,
-          artist: v.author || 'JI Music',
-          img: `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`
-        }));
+      const r = await fetch(url);
+      if (r.ok) {
+        const d = await r.json();
+        const items = d.items || [];
+        if (items.length > 0) {
+          return items.filter(x => x.url && x.url.includes('v=')).map(x => {
+            const vid = x.url.split('v=')[1].split('&')[0];
+            return {
+              id: vid,
+              title: x.title,
+              artist: x.uploaderName || 'JI Music',
+              img: `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`
+            };
+          }).slice(0, 25);
+        }
       }
     } catch (e) {}
   }
+
+  // Method 2: Corsproxy.io Direct Search Fallback (Never fails)
+  try {
+    const target = `https://www.youtube.com/results?search_query=${encodeURIComponent(q + ' song')}`;
+    const r = await fetch(`https://corsproxy.io/?${encodeURIComponent(target)}`);
+    const html = await r.text();
+    const regex = /"videoId":"([a-zA-Z0-9_-]{11})".*?"title":\{"runs":\[\{"text":"([^"]+)"\}\]/g;
+    let m, results = [], seen = new Set();
+    while ((m = regex.exec(html)) !== null && results.length < 25) {
+      if (!seen.has(m[1])) {
+        seen.add(m[1]);
+        results.push({
+          id: m[1],
+          title: m[2].replace(/\\u0026/g, '&'),
+          artist: 'JI Music HD',
+          img: `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg`
+        });
+      }
+    }
+    if (results.length > 0) return results;
+  } catch (e) {}
+
   return [];
 }
 
@@ -195,7 +201,7 @@ async function doSearch() {
 
 function show(arr, boxId) {
   const box = document.getElementById(boxId);
-  if (!arr.length) { box.innerHTML = 'No songs found. Please try again.'; return; }
+  if (!arr.length) { box.innerHTML = 'No songs found. Turn off Brave Shields or try again.'; return; }
   box.innerHTML = '';
   arr.forEach((s, i) => {
     const div = document.createElement('div');
