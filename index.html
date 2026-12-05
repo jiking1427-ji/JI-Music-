@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>JI Music • YouTube Edition</title>
+<title>JI Music • Balaji Private</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
-body{background:#08080a;color:#fff;padding-bottom:145px}
-header{background:#111;padding:15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #222}
-.badge{background:#ff0033;color:#fff;padding:3px 8px;border-radius:6px;font-weight:bold}
+body{background:#08080a;color:#fff;padding-bottom:150px}
+header{background:#111;padding:15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #222;position:sticky;top:0;z-index:100}
+.badge{background:#1db954;color:#000;padding:3px 8px;border-radius:6px;font-weight:bold}
 .tab{display:none;padding:15px}
 .tab.active{display:block}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
@@ -20,16 +20,19 @@ header{background:#111;padding:15px;display:flex;justify-content:space-between;a
 .search-box button{padding:0 18px;border-radius:10px;border:none;background:#1db954;color:#000;font-weight:bold;cursor:pointer}
 .row{display:flex;align-items:center;gap:10px;background:#121216;padding:10px;border-radius:10px;margin-bottom:8px;border:1px solid #1a1a22}
 .row.playing{border-color:#1db954;background:#112217}
-.row img{width:64px;height:48px;border-radius:8px;object-fit:cover;background:#222;cursor:pointer}
+.row img{width:68px;height:50px;border-radius:8px;object-fit:cover;background:#222;cursor:pointer}
 .info{flex:1;overflow:hidden;cursor:pointer}
 .info h4{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .info p{font-size:12px;color:#aaa;margin-top:2px}
 .btn{background:none;border:none;color:#fff;font-size:20px;padding:5px;cursor:pointer}
+
+.media-box{position:fixed;bottom:135px;right:10px;width:160px;height:90px;border-radius:10px;overflow:hidden;border:1.5px solid #1db954;z-index:550;display:none;background:#000}
 .player{position:fixed;bottom:60px;left:5px;right:5px;background:#1c1c24;padding:10px;border-radius:12px;display:none;flex-direction:column;gap:6px;border:1px solid #1db954;z-index:500}
 .p-top{display:flex;align-items:center;gap:10px}
 .p-top img{width:48px;height:36px;border-radius:6px;object-fit:cover}
 .p-bar{display:flex;align-items:center;gap:8px;font-size:11px;color:#aaa}
 .p-bar input{flex:1;accent-color:#1db954;height:4px}
+
 .nav{position:fixed;bottom:0;left:0;right:0;height:60px;background:#0c0c0f;display:flex;border-top:1px solid #222;z-index:600}
 .nav button{flex:1;background:none;border:none;color:#888;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
 .nav button.active{color:#1db954;font-weight:bold}
@@ -38,7 +41,7 @@ header{background:#111;padding:15px;display:flex;justify-content:space-between;a
 <body>
 
 <header>
-  <div><span class="badge">JI</span> <b>YouTube Music</b></div>
+  <div><span class="badge">JI</span> <b>Music</b></div>
   <span style="font-size:11px;color:#ffd700">BALAJI • PRIVATE</span>
 </header>
 
@@ -52,12 +55,12 @@ header{background:#111;padding:15px;display:flex;justify-content:space-between;a
     <button class="chip" onclick="loadSongs('Anirudh Ravichander Songs',this)">Anirudh</button>
     <button class="chip" onclick="loadSongs('English Hit Songs',this)">English</button>
   </div>
-  <div id="homeList">Loading YouTube songs...</div>
+  <div id="homeList">Loading songs...</div>
 </div>
 
 <div id="search" class="tab">
   <div class="search-box">
-    <input id="qInput" placeholder="Search YouTube songs..." onkeydown="if(event.key==='Enter')doSearch()">
+    <input id="qInput" placeholder="Search songs, movies, artists..." onkeydown="if(event.key==='Enter')doSearch()">
     <button onclick="doSearch()">Search</button>
   </div>
   <div id="searchList"></div>
@@ -67,10 +70,13 @@ header{background:#111;padding:15px;display:flex;justify-content:space-between;a
 <div id="downloads" class="tab"><h3 style="margin-bottom:10px">Downloads ⬇️</h3><div id="dlList"></div></div>
 <div id="library" class="tab"><h3 style="margin-bottom:10px">Your Library 📚</h3><div id="libList"></div></div>
 
+<div id="mediaBox" class="media-box"><div id="streamFrame"></div></div>
+
 <div id="player" class="player">
   <div class="p-top">
     <img id="pImg" src="">
-    <div class="info"><h4 id="pTitle">Song Title</h4><p id="pArt" style="color:#1db954">Loading audio stream...</p></div>
+    <div class="info"><h4 id="pTitle">Song Title</h4><p id="pArt" style="color:#1db954">JI Full HD</p></div>
+    <button class="btn" onclick="toggleVideo()" title="Show/Hide Screen">📺</button>
     <button class="btn" onclick="likeNow()">❤️</button>
     <button class="btn" onclick="prev()">⏮</button>
     <button class="btn" id="playBtn" onclick="toggle()">⏸</button>
@@ -78,7 +84,7 @@ header{background:#111;padding:15px;display:flex;justify-content:space-between;a
   </div>
   <div class="p-bar">
     <span id="cTime">0:00</span>
-    <input type="range" id="seek" value="0" min="0" max="100" oninput="if(aud.duration)aud.currentTime=(this.value/100)*aud.duration">
+    <input type="range" id="seek" value="0" min="0" max="100" oninput="seekMedia(this.value)">
     <span id="dTime">0:00</span>
   </div>
 </div>
@@ -91,21 +97,26 @@ header{background:#111;padding:15px;display:flex;justify-content:space-between;a
   <button onclick="tab('library',this)">📚<br>Library</button>
 </div>
 
-<audio id="aud"></audio>
-
+<script src="https://www.youtube.com/iframe_api"></script>
 <script>
-const aud = document.getElementById('aud');
-let list = [], idx = 0, cur = null;
-let likes = JSON.parse(localStorage.getItem('ji_yt_l') || '[]');
-let dls = JSON.parse(localStorage.getItem('ji_yt_d') || '[]');
+let playerObj, playerReady = false, list = [], idx = 0, cur = null, showVid = true;
+let likes = JSON.parse(localStorage.getItem('ji_m_l') || '[]');
+let dls = JSON.parse(localStorage.getItem('ji_m_d') || '[]');
 
-// Public Piped YouTube API Instances (Ad-free background audio)
-const PIPED_INSTANCES = [
-  'https://pipedapi.kavin.rocks',
-  'https://pipedapi.tokhmi.xyz',
-  'https://pipedapi.moomoo.me',
-  'https://api.piped.projectsegfau.lt'
-];
+function onYouTubeIframeAPIReady() {
+  playerObj = new YT.Player('streamFrame', {
+    height: '90', width: '160',
+    playerVars: { autoplay: 1, controls: 0, playsinline: 1, rel: 0 },
+    events: {
+      onReady: () => { playerReady = true; },
+      onStateChange: (e) => {
+        if (e.data === YT.PlayerState.PLAYING) document.getElementById('playBtn').innerText = '⏸';
+        if (e.data === YT.PlayerState.PAUSED) document.getElementById('playBtn').innerText = '▶';
+        if (e.data === YT.PlayerState.ENDED) next();
+      }
+    }
+  });
+}
 
 function tab(id, el) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -117,43 +128,51 @@ function tab(id, el) {
   if (id === 'library') show([...likes, ...dls], 'libList');
 }
 
-async function searchYouTube(q) {
-  for (let base of PIPED_INSTANCES) {
+async function fetchMedia(q) {
+  const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(q + ' audio song')}`;
+  try {
+    const res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(searchUrl)}`);
+    const data = await res.json();
+    const html = data.contents || '';
+    const match = html.match(/var ytInitialData = ({.*?});<\/script>/);
+    if (match && match[1]) {
+      const json = JSON.parse(match[1]);
+      const contents = json.contents?.twoColumnSearchResultsRenderer?.primaryContents?.sectionListRenderer?.contents || [];
+      let items = [];
+      for (let sec of contents) {
+        const listItems = sec.itemSectionRenderer?.contents || [];
+        for (let it of listItems) {
+          const v = it.videoRenderer;
+          if (v && v.videoId) {
+            items.push({
+              id: v.videoId,
+              title: v.title?.runs?.[0]?.text || 'JI Track',
+              artist: v.ownerText?.runs?.[0]?.text || 'JI Music',
+              img: `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`
+            });
+          }
+        }
+      }
+      if (items.length > 0) return items.slice(0, 25);
+    }
+  } catch (e) {}
+
+  const backupHosts = ['https://inv.nadeko.net', 'https://invidious.nerdvpn.de', 'https://yt.artemislena.eu'];
+  for (let host of backupHosts) {
     try {
-      const r = await fetch(`${base}/search?q=${encodeURIComponent(q)}&filter=music_songs`);
-      if (!r.ok) continue;
-      const d = await r.json();
-      const items = d.items || [];
-      if (items.length > 0) {
-        return items.filter(x => x.url && x.url.includes('v=')).map(x => {
-          const vid = x.url.split('v=')[1].split('&')[0];
-          return {
-            id: vid,
-            title: x.title,
-            artist: x.uploaderName || 'YouTube Music',
-            img: x.thumbnail || `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`
-          };
-        });
+      const r = await fetch(`${host}/api/v1/search?q=${encodeURIComponent(q)}&type=video`);
+      const arr = await r.json();
+      if (Array.isArray(arr) && arr.length > 0) {
+        return arr.slice(0, 25).map(v => ({
+          id: v.videoId,
+          title: v.title,
+          artist: v.author || 'JI Music',
+          img: `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`
+        }));
       }
     } catch (e) {}
   }
   return [];
-}
-
-async function getAudioStream(videoId) {
-  for (let base of PIPED_INSTANCES) {
-    try {
-      const r = await fetch(`${base}/streams/${videoId}`);
-      if (!r.ok) continue;
-      const d = await r.json();
-      if (d.audioStreams && d.audioStreams.length > 0) {
-        // Pick best audio stream (m4a / webm)
-        const best = d.audioStreams.sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0))[0];
-        if (best && best.url) return best.url;
-      }
-    } catch (e) {}
-  }
-  return null;
 }
 
 async function loadSongs(q, el) {
@@ -161,22 +180,22 @@ async function loadSongs(q, el) {
     document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
     el.classList.add('active');
   }
-  document.getElementById('homeList').innerHTML = 'Loading YouTube songs...';
-  const res = await searchYouTube(q);
+  document.getElementById('homeList').innerHTML = 'Loading songs...';
+  const res = await fetchMedia(q);
   show(res, 'homeList');
 }
 
 async function doSearch() {
   const q = document.getElementById('qInput').value.trim();
   if (!q) return;
-  document.getElementById('searchList').innerHTML = 'Searching YouTube...';
-  const res = await searchYouTube(q);
+  document.getElementById('searchList').innerHTML = 'Searching songs...';
+  const res = await fetchMedia(q);
   show(res, 'searchList');
 }
 
 function show(arr, boxId) {
   const box = document.getElementById(boxId);
-  if (!arr.length) { box.innerHTML = 'No songs found. Try another search.'; return; }
+  if (!arr.length) { box.innerHTML = 'No songs found. Please try again.'; return; }
   box.innerHTML = '';
   arr.forEach((s, i) => {
     const div = document.createElement('div');
@@ -186,67 +205,75 @@ function show(arr, boxId) {
     div.querySelector('img').onclick = () => { list = arr; play(i); };
     div.querySelector('.info').onclick = () => { list = arr; play(i); };
     div.querySelectorAll('button')[0].onclick = () => {
-      if (!likes.some(x => x.id === s.id)) { likes.unshift(s); localStorage.setItem('ji_yt_l', JSON.stringify(likes)); }
+      if (!likes.some(x => x.id === s.id)) { likes.unshift(s); localStorage.setItem('ji_m_l', JSON.stringify(likes)); }
       alert('Added to Likes!');
     };
     div.querySelectorAll('button')[1].onclick = () => {
-      if (!dls.some(x => x.id === s.id)) { dls.unshift(s); localStorage.setItem('ji_yt_d', JSON.stringify(dls)); }
+      if (!dls.some(x => x.id === s.id)) { dls.unshift(s); localStorage.setItem('ji_m_d', JSON.stringify(dls)); }
       alert('Saved to Downloads!');
     };
     box.appendChild(div);
   });
 }
 
-async function play(i) {
+function play(i) {
   if (i < 0 || i >= list.length) return;
   idx = i; cur = list[i];
   document.getElementById('player').style.display = 'flex';
+  if (showVid) document.getElementById('mediaBox').style.display = 'block';
   document.getElementById('pImg').src = cur.img;
   document.getElementById('pTitle').innerText = cur.title;
-  document.getElementById('pArt').innerText = 'Fetching YouTube audio...';
-  document.getElementById('playBtn').innerText = '⏳';
-
-  const streamUrl = await getAudioStream(cur.id);
-  if (!streamUrl) {
-    document.getElementById('pArt').innerText = 'Stream unavailable, skipping...';
-    setTimeout(next, 1200);
-    return;
-  }
-
-  aud.src = streamUrl;
-  aud.play();
   document.getElementById('pArt').innerText = cur.artist;
-  document.getElementById('playBtn').innerText = '⏸';
+
+  if (playerReady && playerObj.loadVideoById) {
+    playerObj.loadVideoById(cur.id);
+  }
 
   if ('mediaSession' in navigator) {
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: cur.title, artist: cur.artist, album: 'JI YouTube Music',
-      artwork: [{src: cur.img, sizes: '512x512', type: 'image/jpeg'}]
+      title: cur.title, artist: cur.artist, album: 'JI Music',
+      artwork: [{src: cur.img, sizes: '480x360', type: 'image/jpeg'}]
     });
-    navigator.mediaSession.setActionHandler('play', () => { aud.play(); document.getElementById('playBtn').innerText='⏸'; });
-    navigator.mediaSession.setActionHandler('pause', () => { aud.pause(); document.getElementById('playBtn').innerText='▶'; });
+    navigator.mediaSession.setActionHandler('play', () => playerObj.playVideo());
+    navigator.mediaSession.setActionHandler('pause', () => playerObj.pauseVideo());
     navigator.mediaSession.setActionHandler('previoustrack', prev);
     navigator.mediaSession.setActionHandler('nexttrack', next);
   }
 }
 
-function toggle() { if (aud.paused) { aud.play(); playBtn.innerText='⏸'; } else { aud.pause(); playBtn.innerText='▶'; } }
+function toggleVideo() {
+  showVid = !showVid;
+  document.getElementById('mediaBox').style.display = showVid ? 'block' : 'none';
+}
+
+function toggle() {
+  if (!playerReady) return;
+  const st = playerObj.getPlayerState();
+  st === 1 ? playerObj.pauseVideo() : playerObj.playVideo();
+}
 function next() { if (list.length) play((idx + 1) % list.length); }
 function prev() { if (list.length) play((idx - 1 + list.length) % list.length); }
 function likeNow() {
   if (cur && !likes.some(x => x.id === cur.id)) {
-    likes.unshift(cur); localStorage.setItem('ji_yt_l', JSON.stringify(likes)); alert('Added to Likes!');
+    likes.unshift(cur); localStorage.setItem('ji_m_l', JSON.stringify(likes)); alert('Added to Likes!');
   }
 }
 
+function seekMedia(val) {
+  if (playerReady && playerObj.getDuration) playerObj.seekTo((val / 100) * playerObj.getDuration(), true);
+}
+
 function fmt(t) { const m = Math.floor(t/60), s = Math.floor(t%60); return `${m}:${s<10?'0':''}${s}`; }
-aud.ontimeupdate = () => {
-  if (!aud.duration) return;
-  document.getElementById('seek').value = (aud.currentTime / aud.duration) * 100;
-  document.getElementById('cTime').innerText = fmt(aud.currentTime);
-  document.getElementById('dTime').innerText = fmt(aud.duration);
-};
-aud.onended = next;
+setInterval(() => {
+  if (playerReady && playerObj.getDuration && playerObj.getPlayerState() === 1) {
+    const dur = playerObj.getDuration(), curT = playerObj.getCurrentTime();
+    if (dur > 0) {
+      document.getElementById('seek').value = (curT / dur) * 100;
+      document.getElementById('cTime').innerText = fmt(curT);
+      document.getElementById('dTime').innerText = fmt(dur);
+    }
+  }
+}, 1000);
 
 loadSongs('Tamil Hit Songs 2026');
 </script>
