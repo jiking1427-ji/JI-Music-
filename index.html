@@ -18,18 +18,22 @@ header{background:#111;padding:15px;display:flex;justify-content:space-between;a
 .search-box{display:flex;gap:8px;margin-bottom:15px}
 .search-box input{flex:1;padding:12px;border-radius:10px;border:1px solid #333;background:#1c1c22;color:#fff;outline:none}
 .search-box button{padding:0 18px;border-radius:10px;border:none;background:#1db954;color:#000;font-weight:bold;cursor:pointer}
-.row{display:flex;align-items:center;gap:10px;background:#121216;padding:10px;border-radius:10px;margin-bottom:8px;border:1px solid #1a1a22}
+.row{display:flex;align-items:center;gap:12px;background:#121216;padding:10px;border-radius:12px;margin-bottom:8px;border:1px solid #1a1a22}
 .row.playing{border-color:#1db954;background:#112217}
-.row img{width:68px;height:50px;border-radius:8px;object-fit:cover;background:#222;cursor:pointer}
+.row img{width:54px;height:54px;border-radius:10px;object-fit:cover;background:#222;cursor:pointer}
 .info{flex:1;overflow:hidden;cursor:pointer}
 .info h4{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.info p{font-size:12px;color:#aaa;margin-top:2px}
+.info p{font-size:12px;color:#1db954;margin-top:3px}
 .btn{background:none;border:none;color:#fff;font-size:20px;padding:5px;cursor:pointer}
 
-.media-box{position:fixed;bottom:135px;right:10px;width:160px;height:90px;border-radius:10px;overflow:hidden;border:1.5px solid #1db954;z-index:550;display:none;background:#000}
-.player{position:fixed;bottom:60px;left:5px;right:5px;background:#1c1c24;padding:10px;border-radius:12px;display:none;flex-direction:column;gap:6px;border:1px solid #1db954;z-index:500}
+/* Audio Engine Completely Hidden */
+#audioEngine{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px}
+
+.player{position:fixed;bottom:60px;left:5px;right:5px;background:#181820;padding:10px 12px;border-radius:14px;display:none;flex-direction:column;gap:8px;border:1px solid #1db954;z-index:500;box-shadow:0 8px 25px rgba(0,0,0,0.85)}
 .p-top{display:flex;align-items:center;gap:10px}
-.p-top img{width:48px;height:36px;border-radius:6px;object-fit:cover}
+.p-top img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #ffd700}
+.spin{animation:rot 10s linear infinite}
+@keyframes rot{100%{transform:rotate(360deg)}}
 .p-bar{display:flex;align-items:center;gap:8px;font-size:11px;color:#aaa}
 .p-bar input{flex:1;accent-color:#1db954;height:4px}
 
@@ -70,13 +74,12 @@ header{background:#111;padding:15px;display:flex;justify-content:space-between;a
 <div id="downloads" class="tab"><h3 style="margin-bottom:10px">Downloads ⬇️</h3><div id="dlList"></div></div>
 <div id="library" class="tab"><h3 style="margin-bottom:10px">Your Library 📚</h3><div id="libList"></div></div>
 
-<div id="mediaBox" class="media-box"><div id="streamFrame"></div></div>
+<div id="audioEngine"><div id="streamFrame"></div></div>
 
 <div id="player" class="player">
   <div class="p-top">
     <img id="pImg" src="">
-    <div class="info"><h4 id="pTitle">Song Title</h4><p id="pArt" style="color:#1db954">JI Full HD</p></div>
-    <button class="btn" onclick="toggleVideo()" title="Show/Hide Screen">📺</button>
+    <div class="info"><h4 id="pTitle">Song Title</h4><p id="pArt">● JI Audio HD</p></div>
     <button class="btn" onclick="likeNow()">❤️</button>
     <button class="btn" onclick="prev()">⏮</button>
     <button class="btn" id="playBtn" onclick="toggle()">⏸</button>
@@ -99,19 +102,25 @@ header{background:#111;padding:15px;display:flex;justify-content:space-between;a
 
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
-let playerObj, playerReady = false, list = [], idx = 0, cur = null, showVid = true;
+let playerObj, playerReady = false, list = [], idx = 0, cur = null;
 let likes = JSON.parse(localStorage.getItem('ji_m_l') || '[]');
 let dls = JSON.parse(localStorage.getItem('ji_m_d') || '[]');
 
 function onYouTubeIframeAPIReady() {
   playerObj = new YT.Player('streamFrame', {
-    height: '90', width: '160',
+    height: '1', width: '1',
     playerVars: { autoplay: 1, controls: 0, playsinline: 1, rel: 0 },
     events: {
       onReady: () => { playerReady = true; },
       onStateChange: (e) => {
-        if (e.data === YT.PlayerState.PLAYING) document.getElementById('playBtn').innerText = '⏸';
-        if (e.data === YT.PlayerState.PAUSED) document.getElementById('playBtn').innerText = '▶';
+        if (e.data === YT.PlayerState.PLAYING) {
+          document.getElementById('playBtn').innerText = '⏸';
+          document.getElementById('pImg').classList.add('spin');
+        }
+        if (e.data === YT.PlayerState.PAUSED) {
+          document.getElementById('playBtn').innerText = '▶';
+          document.getElementById('pImg').classList.remove('spin');
+        }
         if (e.data === YT.PlayerState.ENDED) next();
       }
     }
@@ -128,13 +137,18 @@ function tab(id, el) {
   if (id === 'library') show([...likes, ...dls], 'libList');
 }
 
-// Direct CORS-free Search Engine using multiple reliable endpoints
+function cleanTitle(raw) {
+  return (raw || 'JI Track')
+    .split('|')[0]
+    .replace(/\(Official.*?\)|\[Official.*?\]|\(Lyric.*?\)|\[Lyric.*?\]|\(Full.*?\)|4K|HD/gi, '')
+    .trim();
+}
+
 async function fetchMedia(q) {
-  // Method 1: Piped / Invidious JSON endpoints with CORS enabled
   const apis = [
-    `https://pipedapi.adminforge.de/search?q=${encodeURIComponent(q)}&filter=videos`,
-    `https://api.piped.private.coffee/search?q=${encodeURIComponent(q)}&filter=videos`,
-    `https://pipedapi.ducks.party/search?q=${encodeURIComponent(q)}&filter=videos`
+    `https://pipedapi.adminforge.de/search?q=${encodeURIComponent(q + ' audio')}&filter=videos`,
+    `https://api.piped.private.coffee/search?q=${encodeURIComponent(q + ' audio')}&filter=videos`,
+    `https://pipedapi.ducks.party/search?q=${encodeURIComponent(q + ' audio')}&filter=videos`
   ];
   for (let url of apis) {
     try {
@@ -147,8 +161,8 @@ async function fetchMedia(q) {
             const vid = x.url.split('v=')[1].split('&')[0];
             return {
               id: vid,
-              title: x.title,
-              artist: x.uploaderName || 'JI Music',
+              title: cleanTitle(x.title),
+              artist: 'JI Music HD',
               img: `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`
             };
           }).slice(0, 25);
@@ -157,9 +171,8 @@ async function fetchMedia(q) {
     } catch (e) {}
   }
 
-  // Method 2: Corsproxy.io Direct Search Fallback (Never fails)
   try {
-    const target = `https://www.youtube.com/results?search_query=${encodeURIComponent(q + ' song')}`;
+    const target = `https://www.youtube.com/results?search_query=${encodeURIComponent(q + ' audio song')}`;
     const r = await fetch(`https://corsproxy.io/?${encodeURIComponent(target)}`);
     const html = await r.text();
     const regex = /"videoId":"([a-zA-Z0-9_-]{11})".*?"title":\{"runs":\[\{"text":"([^"]+)"\}\]/g;
@@ -169,7 +182,7 @@ async function fetchMedia(q) {
         seen.add(m[1]);
         results.push({
           id: m[1],
-          title: m[2].replace(/\\u0026/g, '&'),
+          title: cleanTitle(m[2].replace(/\\u0026/g, '&')),
           artist: 'JI Music HD',
           img: `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg`
         });
@@ -201,7 +214,7 @@ async function doSearch() {
 
 function show(arr, boxId) {
   const box = document.getElementById(boxId);
-  if (!arr.length) { box.innerHTML = 'No songs found. Turn off Brave Shields or try again.'; return; }
+  if (!arr.length) { box.innerHTML = 'No songs found. Please try again.'; return; }
   box.innerHTML = '';
   arr.forEach((s, i) => {
     const div = document.createElement('div');
@@ -226,18 +239,18 @@ function play(i) {
   if (i < 0 || i >= list.length) return;
   idx = i; cur = list[i];
   document.getElementById('player').style.display = 'flex';
-  if (showVid) document.getElementById('mediaBox').style.display = 'block';
   document.getElementById('pImg').src = cur.img;
   document.getElementById('pTitle').innerText = cur.title;
-  document.getElementById('pArt').innerText = cur.artist;
+  document.getElementById('pArt').innerText = '● JI Audio HD';
 
   if (playerReady && playerObj.loadVideoById) {
     playerObj.loadVideoById(cur.id);
+    if (playerObj.setPlaybackQuality) playerObj.setPlaybackQuality('small');
   }
 
   if ('mediaSession' in navigator) {
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: cur.title, artist: cur.artist, album: 'JI Music',
+      title: cur.title, artist: 'JI Music', album: 'JI Music',
       artwork: [{src: cur.img, sizes: '480x360', type: 'image/jpeg'}]
     });
     navigator.mediaSession.setActionHandler('play', () => playerObj.playVideo());
@@ -245,11 +258,6 @@ function play(i) {
     navigator.mediaSession.setActionHandler('previoustrack', prev);
     navigator.mediaSession.setActionHandler('nexttrack', next);
   }
-}
-
-function toggleVideo() {
-  showVid = !showVid;
-  document.getElementById('mediaBox').style.display = showVid ? 'block' : 'none';
 }
 
 function toggle() {
