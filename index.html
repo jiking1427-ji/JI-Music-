@@ -1,382 +1,168 @@
 <!DOCTYPE html>
 <html lang="ta">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#08080a" />
-  <title>JI Music • Balaji's Private Edition</title>
-  <link rel="manifest" href="./manifest.json" />
-  <style>
-    :root {
-      --bg-main: #08080a;
-      --bg-card: #121216;
-      --bg-elevated: #1c1c22;
-      --accent: #1db954;
-      --gold: #ffd700;
-      --red-border: #d32f2f;
-      --text-primary: #ffffff;
-      --text-secondary: #a0a0ab;
-      --danger: #ff4757;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg-main); color: var(--text-primary); padding-bottom: 145px; }
-
-    header {
-      position: sticky; top: 0; z-index: 100; background: #08080a;
-      padding: 15px 16px; display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid #1a1a20;
-    }
-    .logo { display: flex; align-items: center; gap: 8px; }
-    .logo-badge { background: var(--accent); color: #000; font-weight: 900; padding: 4px 8px; border-radius: 8px; font-size: 14px; }
-    .logo h1 { font-size: 19px; font-weight: 700; }
-    .private-tag { font-size: 11px; color: var(--gold); border: 1px solid var(--red-border); padding: 4px 10px; border-radius: 20px; }
-
-    .tab-section { display: none; padding: 16px; }
-    .tab-section.active { display: block; }
-    .section-title { font-size: 20px; font-weight: 700; margin-bottom: 14px; }
-
-    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 8px; scrollbar-width: none; }
-    .chips::-webkit-scrollbar { display: none; }
-    .chip { background: var(--bg-elevated); color: #fff; padding: 8px 16px; border-radius: 20px; font-size: 13px; white-space: nowrap; border: none; cursor: pointer; }
-    .chip.active { background: var(--accent); color: #000; font-weight: 700; }
-
-    .search-container { display: flex; gap: 8px; margin-bottom: 16px; }
-    .search-container input { flex: 1; background: var(--bg-elevated); border: 1px solid #2c2c36; color: #fff; padding: 13px 16px; border-radius: 12px; font-size: 15px; outline: none; }
-    .search-container button { background: var(--accent); color: #000; border: none; padding: 0 20px; border-radius: 12px; font-weight: 700; cursor: pointer; }
-
-    .song-list { display: flex; flex-direction: column; gap: 10px; }
-    .song-row { display: flex; align-items: center; gap: 12px; background: var(--bg-card); padding: 10px; border-radius: 12px; border: 1px solid #18181f; }
-    .song-row.playing { border-color: var(--accent); background: #132419; }
-    .song-cover { width: 52px; height: 52px; border-radius: 8px; object-fit: cover; cursor: pointer; background: #222; }
-    .song-details { flex: 1; overflow: hidden; cursor: pointer; }
-    .song-name { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .song-row.playing .song-name { color: var(--accent); }
-    .song-sub { font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
-    .row-actions { display: flex; align-items: center; gap: 8px; }
-    .icon-btn { background: none; border: none; color: var(--text-secondary); font-size: 20px; cursor: pointer; padding: 6px; }
-    .icon-btn.liked { color: var(--danger); }
-    .icon-btn.saved { color: var(--accent); }
-
-    .mini-player {
-      position: fixed; bottom: 64px; left: 8px; right: 8px; background: #181820;
-      border: 1px solid #2b2b36; border-radius: 14px; padding: 8px 12px;
-      display: none; align-items: center; gap: 10px; z-index: 500;
-    }
-    .mini-player img { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; cursor: pointer; }
-    .mini-info { flex: 1; overflow: hidden; cursor: pointer; }
-    .mini-info h4 { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .mini-info p { font-size: 11px; color: var(--accent); }
-    .mini-play { background: #fff; color: #000; width: 36px; height: 36px; border-radius: 50%; border: none; font-size: 15px; font-weight: bold; cursor: pointer; }
-
-    #fullPlayer {
-      position: fixed; inset: 0; background: linear-gradient(180deg, #1b2820 0%, #08080a 65%);
-      z-index: 2000; display: none; flex-direction: column; justify-content: space-between; padding: 24px 20px 36px;
-    }
-    .fp-top { display: flex; justify-content: space-between; align-items: center; }
-    .fp-top button { background: rgba(255,255,255,0.12); border: none; color: #fff; width: 38px; height: 38px; border-radius: 50%; font-size: 18px; cursor: pointer; }
-    .fp-capsule-badge { background: #000; border: 1px solid var(--accent); color: var(--accent); padding: 5px 14px; border-radius: 20px; font-size: 11px; font-weight: 600; }
-    .fp-art-wrap { display: flex; justify-content: center; margin: 15px 0; }
-    .fp-art-wrap img { width: 250px; height: 250px; border-radius: 20px; object-fit: cover; }
-    .fp-meta-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .fp-titles { flex: 1; overflow: hidden; padding-right: 10px; }
-    .fp-titles h2 { font-size: 21px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .fp-titles p { font-size: 14px; color: var(--text-secondary); margin-top: 4px; }
-    .live-status-box { background: rgba(255,255,255,0.06); border-radius: 12px; padding: 10px; margin-bottom: 14px; font-size: 13px; color: var(--gold); text-align: center; }
-    .fp-progress input[type="range"] { width: 100%; accent-color: var(--accent); height: 6px; }
-    .fp-times { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); margin-top: 6px; }
-    .fp-controls { display: flex; justify-content: space-around; align-items: center; margin-top: 15px; }
-    .fp-controls button { background: none; border: none; color: #fff; font-size: 26px; cursor: pointer; padding: 8px; }
-    .fp-controls .fp-main-play { background: var(--accent); color: #000; width: 64px; height: 64px; border-radius: 50%; font-size: 26px; display: flex; align-items: center; justify-content: center; }
-
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 60px; background: #0c0c0f; border-top: 1px solid #1f1f26; display: flex; z-index: 600; }
-    .nav-item { background: none; border: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--text-secondary); font-size: 10px; cursor: pointer; flex: 1; }
-    .nav-item span.nav-icon { font-size: 19px; }
-    .nav-item.active { color: var(--accent); font-weight: 700; }
-    .empty-msg { text-align: center; color: var(--text-secondary); padding: 40px 20px; font-size: 14px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>JI Music</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:#08080a;color:#fff;padding-bottom:130px}
+header{background:#111;padding:15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #222}
+.badge{background:#1db954;color:#000;padding:3px 8px;border-radius:6px;font-weight:bold}
+.tab{display:none;padding:15px}
+.tab.active{display:block}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px}
+.chip{background:#1c1c22;color:#fff;border:none;padding:8px 14px;border-radius:20px;white-space:nowrap}
+.chip.active{background:#1db954;color:#000;font-weight:bold}
+.search-box{display:flex;gap:8px;margin-bottom:15px}
+.search-box input{flex:1;padding:12px;border-radius:10px;border:1px solid #333;background:#1c1c22;color:#fff}
+.search-box button{padding:0 18px;border-radius:10px;border:none;background:#1db954;color:#000;font-weight:bold}
+.row{display:flex;align-items:center;gap:10px;background:#121216;padding:10px;border-radius:10px;margin-bottom:8px}
+.row img{width:50px;height:50px;border-radius:8px}
+.info{flex:1;overflow:hidden}
+.info h4{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info p{font-size:12px;color:#aaa}
+.btn{background:none;border:none;color:#fff;font-size:20px;padding:5px}
+.player{position:fixed;bottom:60px;left:5px;right:5px;background:#1c1c24;padding:10px;border-radius:12px;display:none;align-items:center;gap:10px;border:1px solid #1db954}
+.player img{width:42px;height:42px;border-radius:8px}
+.nav{position:fixed;bottom:0;left:0;right:0;height:60px;background:#0c0c0f;display:flex;border-top:1px solid #222}
+.nav button{flex:1;background:none;border:none;color:#888;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.nav button.active{color:#1db954;font-weight:bold}
+</style>
 </head>
 <body>
 
-  <header>
-    <div class="logo">
-      <div class="logo-badge">JI</div>
-      <h1>Music</h1>
-    </div>
-    <div class="private-tag">BALAJI • PRIVATE</div>
-  </header>
+<header>
+  <div><span class="badge">JI</span> <b>Music</b></div>
+  <span style="font-size:11px;color:#ffd700">BALAJI PRIVATE</span>
+</header>
 
-  <section id="tab-home" class="tab-section active">
-    <div class="section-title">வணக்கம் பாலாஜி 👋</div>
-    <div class="chips">
-      <button type="button" class="chip active" onclick="selectChip(this, 'Tamil Hit Songs')">Tamil Hits</button>
-      <button type="button" class="chip" onclick="selectChip(this, 'Thalapathy Vijay')">Thalapathy</button>
-      <button type="button" class="chip" onclick="selectChip(this, 'Telugu Hit Songs')">Telugu Hits</button>
-      <button type="button" class="chip" onclick="selectChip(this, 'Anirudh Ravichander')">Anirudh</button>
-      <button type="button" class="chip" onclick="selectChip(this, 'AR Rahman Tamil')">AR Rahman</button>
-      <button type="button" class="chip" onclick="selectChip(this, 'English Pop Hits')">English</button>
-      <button type="button" class="chip" onclick="selectChip(this, 'Hindi Top Hits')">Hindi</button>
-    </div>
-    <div id="homeList" class="song-list"></div>
-  </section>
-
-  <section id="tab-search" class="tab-section">
-    <div class="section-title">பாடல்களைத் தேடுங்கள்</div>
-    <div class="search-container">
-      <input type="text" id="searchInput" placeholder="பாடல், படம் அல்லது பாடகர் பெயர்..." onkeydown="if(event.key==='Enter') runSearch()" />
-      <button type="button" onclick="runSearch()">தேடு</button>
-    </div>
-    <div id="searchList" class="song-list">
-      <div class="empty-msg">தமிழ், தெலுங்கு, இந்தி, ஆங்கிலம் என எந்தப் பாட்டையும் மேலே டைப் செய்து கேளுங்கள்!</div>
-    </div>
-  </section>
-
-  <section id="tab-likes" class="tab-section">
-    <div class="section-title">பிடித்த பாடல்கள் ❤️</div>
-    <div id="likesList" class="song-list"></div>
-  </section>
-
-  <section id="tab-downloads" class="tab-section">
-    <div class="section-title">டவுன்லோடுகள் ⬇️</div>
-    <div id="downloadsList" class="song-list"></div>
-  </section>
-
-  <section id="tab-library" class="tab-section">
-    <div class="section-title">உங்கள் லைப்ரரி 📚</div>
-    <div id="libraryStats" style="background:var(--bg-card); padding:14px; border-radius:12px; margin-bottom:14px; font-size:13px;"></div>
-    <div id="libraryList" class="song-list"></div>
-  </section>
-
-  <div id="miniPlayer" class="mini-player">
-    <img id="miniImg" src="" alt="" onclick="openFull()" />
-    <div class="mini-info" onclick="openFull()">
-      <h4 id="miniTitle">Song Name</h4>
-      <p>● Live Capsule Active</p>
-    </div>
-    <button type="button" class="icon-btn" id="miniLikeBtn" onclick="likeCurrent()">♡</button>
-    <button type="button" class="mini-play" id="miniPlayBtn" onclick="playPause()">⏸</button>
+<div id="home" class="tab active">
+  <h3 style="margin-bottom:12px">வணக்கம் பாலாஜி 👋</h3>
+  <div class="chips">
+    <button class="chip active" onclick="loadSongs('Tamil Hit Songs',this)">Tamil</button>
+    <button class="chip" onclick="loadSongs('Thalapathy Vijay',this)">Vijay</button>
+    <button class="chip" onclick="loadSongs('Telugu Hit Songs',this)">Telugu</button>
+    <button class="chip" onclick="loadSongs('Anirudh Hits',this)">Anirudh</button>
+    <button class="chip" onclick="loadSongs('English Pop Hits',this)">English</button>
   </div>
+  <div id="homeList">லோட் ஆகிறது...</div>
+</div>
 
-  <div id="fullPlayer">
-    <div class="fp-top">
-      <button type="button" onclick="closeFull()">⌄</button>
-      <div class="fp-capsule-badge">● JI LIVE CAPSULE</div>
-      <button type="button" onclick="downloadMp3()">⬇</button>
-    </div>
-    <div class="fp-art-wrap"><img id="fpImg" src="" alt="" /></div>
-    <div>
-      <div class="fp-meta-row">
-        <div class="fp-titles">
-          <h2 id="fpTitle">Song Title</h2>
-          <p id="fpArtist">Artist</p>
-        </div>
-        <button type="button" class="icon-btn" style="font-size:26px;" id="fpLikeBtn" onclick="likeCurrent()">♡</button>
-      </div>
-      <div class="live-status-box" id="liveTypingText">♪ இப்போது ஒலிக்கிறது...</div>
-      <div class="fp-progress">
-        <input type="range" id="seekBar" value="0" min="0" max="100" oninput="seekTo()" />
-        <div class="fp-times"><span id="currTime">0:00</span><span id="durTime">0:00</span></div>
-      </div>
-      <div class="fp-controls">
-        <button type="button" id="repeatBtn" onclick="toggleLoop()" style="font-size:20px; color:var(--text-secondary);">🔁</button>
-        <button type="button" onclick="prevTrack()">⏮</button>
-        <button type="button" class="fp-main-play" id="fpPlayBtn" onclick="playPause()">⏸</button>
-        <button type="button" onclick="nextTrack()">⏭</button>
-        <button type="button" onclick="saveCurrent()" style="font-size:20px; color:var(--accent);">📥</button>
-      </div>
-    </div>
+<div id="search" class="tab">
+  <div class="search-box">
+    <input id="qInput" placeholder="பாடல் பெயர்...">
+    <button onclick="doSearch()">தேடு</button>
   </div>
+  <div id="searchList"></div>
+</div>
 
-  <nav class="bottom-nav">
-    <button type="button" class="nav-item active" onclick="goTab('home', this)"><span class="nav-icon">🏠</span><span>Home</span></button>
-    <button type="button" class="nav-item" onclick="goTab('search', this)"><span class="nav-icon">🔍</span><span>Search</span></button>
-    <button type="button" class="nav-item" onclick="goTab('likes', this)"><span class="nav-icon">❤️</span><span>Likes</span></button>
-    <button type="button" class="nav-item" onclick="goTab('downloads', this)"><span class="nav-icon">⬇️</span><span>Download</span></button>
-    <button type="button" class="nav-item" onclick="goTab('library', this)"><span class="nav-icon">📚</span><span>Library</span></button>
-  </nav>
+<div id="likes" class="tab"><h3 style="margin-bottom:10px">Likes ❤️</h3><div id="likeList"></div></div>
+<div id="downloads" class="tab"><h3 style="margin-bottom:10px">Downloads ⬇️</h3><div id="dlList"></div></div>
+<div id="library" class="tab"><h3 style="margin-bottom:10px">Library 📚</h3><div id="libList"></div></div>
 
-  <audio id="audio"></audio>
+<div id="player" class="player">
+  <img id="pImg" src="">
+  <div class="info"><h4 id="pTitle">Song</h4><p id="pArt" style="color:#1db954">Playing...</p></div>
+  <button class="btn" onclick="likeNow()">❤️</button>
+  <button class="btn" onclick="prev()">⏮</button>
+  <button class="btn" id="playBtn" onclick="toggle()">⏸</button>
+  <button class="btn" onclick="next()">⏭</button>
+</div>
 
-  <script>
-    const audio = document.getElementById("audio");
-    let queue = [];
-    let currentIdx = -1;
-    let currentSong = null;
-    let liked = JSON.parse(localStorage.getItem("ji_likes") || "[]");
-    let saved = JSON.parse(localStorage.getItem("ji_saved") || "[]");
-    let typeTimer = null;
+<div class="nav">
+  <button class="active" onclick="tab('home',this)">🏠<br>Home</button>
+  <button onclick="tab('search',this)">🔍<br>Search</button>
+  <button onclick="tab('likes',this)">❤️<br>Likes</button>
+  <button onclick="tab('downloads',this)">⬇️<br>Download</button>
+  <button onclick="tab('library',this)">📚<br>Library</button>
+</div>
 
-    function goTab(name, btn) {
-      document.querySelectorAll(".tab-section").forEach(el => el.classList.remove("active"));
-      document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
-      document.getElementById("tab-" + name).classList.add("active");
-      btn.classList.add("active");
-      if (name === "likes" || name === "downloads" || name === "library") renderSaved();
-    }
+<audio id="aud"></audio>
 
-    function selectChip(btn, query) {
-      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-      btn.classList.add("active");
-      loadFeed(query);
-    }
+<script>
+const aud = document.getElementById('aud');
+let list = [], idx = 0, cur = null;
+let likes = JSON.parse(localStorage.getItem('ji_l') || '[]');
+let dls = JSON.parse(localStorage.getItem('ji_d') || '[]');
 
-    async function getSongs(query) {
-      // 1. Try JioSaavn Full Song API first
-      const saavnUrls = [
-        "https://saavn.dev/api/search/songs?limit=25&query=",
-        "https://jiosaavn-api-privatecvc2.vercel.app/search/songs?limit=25&query="
-      ];
-      for (let api of saavnUrls) {
-        try {
-          const r = await fetch(api + encodeURIComponent(query));
-          const j = await r.json();
-          if (j && j.data && j.data.results && j.data.results.length > 0) {
-            return j.data.results.map(item => {
-              const img = item.image ? item.image[item.image.length - 1] : {};
-              const dl = item.downloadUrl ? item.downloadUrl[item.downloadUrl.length - 1] : {};
-              const art = item.artists && item.artists.primary ? item.artists.primary.map(a => a.name).join(", ") : (item.primaryArtists || "Artist");
-              return {
-                id: String(item.id || Math.random()),
-                title: cleanText(item.name || item.title),
-                artist: cleanText(art),
-                image: img.url || img.link || "",
-                url: dl.url || dl.link || ""
-              };
-            }).filter(s => s.url);
-          }
-        } catch (e) {}
-      }
+function tab(id, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+  if (id === 'likes') show(likes, 'likeList');
+  if (id === 'downloads') show(dls, 'dlList');
+  if (id === 'library') show([...likes, ...dls], 'libList');
+}
 
-      // 2. Fallback to Apple iTunes API (Always works without CORS issues)
-      try {
-        const res = await fetch("https://itunes.apple.com/search?media=music&limit=25&country=IN&term=" + encodeURIComponent(query));
-        const data = await res.json();
-        if (data && data.results) {
-          return data.results.map(item => ({
-            id: String(item.trackId),
-            title: item.trackName,
-            artist: item.artistName,
-            image: (item.artworkUrl100 || "").replace("100x100", "500x500"),
-            url: item.previewUrl
-          })).filter(s => s.url);
-        }
-      } catch (e) {}
+async function fetchApi(q) {
+  try {
+    const r = await fetch('https://itunes.apple.com/search?media=music&limit=25&country=IN&term=' + encodeURIComponent(q));
+    const d = await r.json();
+    return d.results.map(x => ({
+      id: x.trackId, title: x.trackName, artist: x.artistName,
+      img: x.artworkUrl100.replace('100x100','300x300'), url: x.previewUrl
+    }));
+  } catch (e) { return []; }
+}
 
-      return [];
-    }
+async function loadSongs(q, el) {
+  if (el) {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+  }
+  document.getElementById('homeList').innerHTML = 'பாடல்கள் லோட் ஆகிறது...';
+  const res = await fetchApi(q);
+  show(res, 'homeList');
+}
 
-    function cleanText(str) {
-      const d = document.createElement("div");
-      d.innerHTML = str || "";
-      return d.textContent;
-    }
+async function doSearch() {
+  const q = document.getElementById('qInput').value;
+  if (!q) return;
+  document.getElementById('searchList').innerHTML = 'தேடுகிறது...';
+  const res = await fetchApi(q);
+  show(res, 'searchList');
+}
 
-    async function loadFeed(q) {
-      const box = document.getElementById("homeList");
-      box.innerHTML = `<div class="empty-msg">பாடல்கள் லோட் ஆகிறது...</div>`;
-      const list = await getSongs(q);
-      drawList(list, box);
-    }
+function show(arr, boxId) {
+  const box = document.getElementById(boxId);
+  if (!arr.length) { box.innerHTML = 'பாடல்கள் இல்லை.'; return; }
+  box.innerHTML = '';
+  arr.forEach((s, i) => {
+    const div = document.createElement('div');
+    div.className = 'row';
+    div.innerHTML = `<img src="${s.img}"><div class="info"><h4>${s.title}</h4><p>${s.artist}</p></div>
+    <button class="btn">❤️</button><button class="btn">⬇️</button>`;
+    div.querySelector('img').onclick = () => { list = arr; play(i); };
+    div.querySelector('.info').onclick = () => { list = arr; play(i); };
+    div.querySelectorAll('button')[0].onclick = () => { likes.unshift(s); localStorage.setItem('ji_l', JSON.stringify(likes)); alert('Liked!'); };
+    div.querySelectorAll('button')[1].onclick = () => { dls.unshift(s); localStorage.setItem('ji_d', JSON.stringify(dls)); alert('Saved!'); };
+    box.appendChild(div);
+  });
+}
 
-    async function runSearch() {
-      const q = document.getElementById("searchInput").value.trim();
-      if (!q) return;
-      const box = document.getElementById("searchList");
-      box.innerHTML = `<div class="empty-msg">தேடுகிறது...</div>`;
-      const list = await getSongs(q);
-      drawList(list, box);
-    }
+function play(i) {
+  idx = i; cur = list[i];
+  aud.src = cur.url; aud.play();
+  document.getElementById('player').style.display = 'flex';
+  document.getElementById('pImg').src = cur.img;
+  document.getElementById('pTitle').innerText = cur.title;
+  document.getElementById('playBtn').innerText = '⏸';
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: cur.title, artist: cur.artist, artwork: [{src: cur.img, sizes: '300x300', type: 'image/jpeg'}]
+    });
+  }
+}
 
-    function drawList(list, container) {
-      if (!list || list.length === 0) {
-        container.innerHTML = `<div class="empty-msg">பாடல்கள் கிடைக்கவில்லை.</div>`;
-        return;
-      }
-      container.innerHTML = "";
-      list.forEach((song, idx) => {
-        const isL = liked.some(x => x.id === song.id);
-        const isS = saved.some(x => x.id === song.id);
-        const row = document.createElement("div");
-        row.className = "song-row" + (currentSong && currentSong.id === song.id ? " playing" : "");
-        row.innerHTML = `
-          <img class="song-cover" src="${song.image}" />
-          <div class="song-details">
-            <div class="song-name">${song.title}</div>
-            <div class="song-sub">${song.artist}</div>
-          </div>
-          <div class="row-actions">
-            <button type="button" class="icon-btn ${isL ? 'liked' : ''}">${isL ? '❤️' : '♡'}</button>
-            <button type="button" class="icon-btn ${isS ? 'saved' : ''}">${isS ? '✔' : '⬇'}</button>
-          </div>
-        `;
-        row.querySelector(".song-cover").onclick = () => { queue = list; playIdx(idx); };
-        row.querySelector(".song-details").onclick = () => { queue = list; playIdx(idx); };
-        row.querySelectorAll("button")[0].onclick = () => toggleLike(song);
-        row.querySelectorAll("button")[1].onclick = () => saveSong(song);
-        container.appendChild(row);
-      });
-    }
+function toggle() { if (aud.paused) { aud.play(); playBtn.innerText='⏸'; } else { aud.pause(); playBtn.innerText='▶'; } }
+function next() { play((idx + 1) % list.length); }
+function prev() { play((idx - 1 + list.length) % list.length); }
+function likeNow() { if (cur) { likes.unshift(cur); localStorage.setItem('ji_l', JSON.stringify(likes)); alert('Liked!'); } }
+aud.onended = next;
 
-    function playIdx(idx) {
-      if (idx < 0 || idx >= queue.length) return;
-      currentIdx = idx;
-      currentSong = queue[idx];
-      audio.src = currentSong.url;
-      audio.play();
-      updateUI();
-      startTyping(currentSong);
-      if ('mediaSession' in navigator) {
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: currentSong.title,
-          artist: currentSong.artist,
-          album: 'JI Music Private',
-          artwork: [{ src: currentSong.image, sizes: '512x512', type: 'image/jpeg' }]
-        });
-        navigator.mediaSession.setActionHandler('play', () => { audio.play(); updateUI(); });
-        navigator.mediaSession.setActionHandler('pause', () => { audio.pause(); updateUI(); });
-        navigator.mediaSession.setActionHandler('previoustrack', prevTrack);
-        navigator.mediaSession.setActionHandler('nexttrack', nextTrack);
-      }
-    }
-
-    function updateUI() {
-      if (!currentSong) return;
-      const isL = liked.some(x => x.id === currentSong.id);
-      document.getElementById("miniPlayer").style.display = "flex";
-      document.getElementById("miniImg").src = currentSong.image;
-      document.getElementById("miniTitle").innerText = currentSong.title;
-      document.getElementById("miniPlayBtn").innerText = audio.paused ? "▶" : "⏸";
-      document.getElementById("miniLikeBtn").innerText = isL ? "❤️" : "♡";
-
-      document.getElementById("fpImg").src = currentSong.image;
-      document.getElementById("fpTitle").innerText = currentSong.title;
-      document.getElementById("fpArtist").innerText = currentSong.artist;
-      document.getElementById("fpPlayBtn").innerText = audio.paused ? "▶" : "⏸";
-      document.getElementById("fpLikeBtn").innerText = isL ? "❤️" : "♡";
-    }
-
-    function startTyping(song) {
-      clearInterval(typeTimer);
-      const box = document.getElementById("liveTypingText");
-      const msg = `♪ Now Playing: ${song.title} — ${song.artist}`;
-      let i = 0;
-      box.innerText = "";
-      typeTimer = setInterval(() => {
-        if (i < msg.length) { box.innerText += msg.charAt(i++); }
-        else clearInterval(typeTimer);
-      }, 45);
-    }
-
-    function playPause() { if (currentSong) { audio.paused ? audio.play() : audio.pause(); updateUI(); } }
-    function nextTrack() { if (queue.length) playIdx((currentIdx + 1) % queue.length); }
-    function prevTrack() { if (queue.length) playIdx((currentIdx - 1 + queue.length) % queue.length); }
-    function toggleLoop() { audio.loop = !audio.loop; document.getElementById("repeatBtn").style.color = audio.loop ? "#1db954" : "#a0a0ab"; }
-    function openFull() { document.getElementById("fullPlayer").style.display = "flex"; }
-    function closeFull() { document.getElementById("fullPlayer").style.display = "none"; }
-
-    audio.ontimeupdate = () => {
-      if (!audio.duration) return;
-      document.getElementById("seekBar").value = (audio.currentTime / audio.duration) * 100;
-      document.getElementById("currTime").innerText = fmt(audio.currentTime);
-      document.getElementById("durTime").innerText = fmt(audio.duration);
-    };
-    audio.onended = () => { if (!audio.loop)
+loadSongs('Tamil Hit Songs');
+</script>
+</body>
+</html>
