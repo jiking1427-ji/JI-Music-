@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#08080a" />
+  <title>JI Music • Balaji's Private Edition</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg-main: #08080a;
+      --bg-card: #121216;
+      --bg-elevated: #1c1c22;
+      --accent: #1db954;
+      --accent-glow: rgba(29, 185, 84, 0.25);
+      --gold: #ffd700;
+      --red-border: #d32f2f;
+      --text-primary: #ffffff;
+      --text-secondary: #a0a0ab;
+      --danger: #ff4757;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      padding-bottom: 145px;
+      overflow-x: hidden;
+    }
+
+    /* PIN Lock Screen (Only For Balaji) */
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #15221a 0%, #08080a 80%);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lock-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--red-border);
+      border-radius: 20px;
+      padding: 32px 24px;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.9);
+    }
+    .lock-card h2 {
+      color: var(--gold);
+      font-size: 24px;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+    .lock-card p {
+      color: var(--text-secondary);
+      font-size: 13px;
+      margin-bottom: 22px;
+    }
+    .lock-card input {
+      width: 100%;
+      padding: 14px;
+      font-size: 22px;
+      text-align: center;
+      letter-spacing: 10px;
+      border-radius: 12px;
+      border: 1px solid #2c2c35;
+      background: #050507;
+      color: var(--accent);
+      margin-bottom: 16px;
+      outline: none;
+    }
+    .lock-card input:focus { border-color: var(--accent); }
+    .lock-card button {
+      width: 100%;
+      padding: 14px;
+      background: var(--accent);
+      color: #000;
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    /* Top Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(8, 8, 10, 0.92);
+      backdrop-filter: blur(12px);
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1a1a20;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .logo-badge {
+      background: var(--accent);
+      color: #000;
+      font-weight: 900;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .logo h1 {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .timer-btn {
+      background: var(--bg-elevated);
+      color: var(--gold);
+      border: 1px solid #2e2e38;
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* Sections / Tabs */
+    .tab-section {
+      display: none;
+      padding: 16px;
+      animation: fadeIn 0.25s ease;
+    }
+    .tab-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Chips */
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      white-space: nowrap;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .chip.active, .chip:active {
+      background: var(--accent);
+      color: #000;
+      font-weight: 600;
+    }
+
+    /* Search Box */
+    .search-container {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .search-container input {
+      flex: 1;
+      background: var(--bg-elevated);
+      border: 1px solid #2c2c36;
+      color: #fff;
+      padding: 13px 16px;
+      border-radius: 12px;
+      font-size: 15px;
+      outline: none;
+    }
+    .search-container input:focus { border-color: var(--accent); }
+    .search-container button {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 0 20px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Song Cards List */
+    .song-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .song-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-card);
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid #18181f;
+      transition: 0.2s;
+    }
+    .song-row.playing {
+      border-color: var(--accent);
+      background: linear-gradient(90deg, #132419 0%, var(--bg-card) 100%);
+    }
+    .song-cover {
+      width: 52px;
+      height: 52px;
+      border-radius: 8px;
+      object-fit: cover;
+      cursor: pointer;
+    }
+    .song-details {
+      flex: 1;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .song-name {
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .song-row.playing .song-name { color: var(--accent); }
+    .song-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 3px;
+    }
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .icon-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 19px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .icon-btn.liked { color: var(--danger); }
+    .icon-btn.saved { color: var(--accent); }
+
+    /* Mini Player (Above Bottom Nav) */
+    .mini-player {
+      position: fixed;
+      bottom: 64px;
+      left: 8px;
+      right: 8px;
+      background: #181820;
+      border: 1px solid #2b2b36;
+      border-radius: 14px;
+      padding: 8px 12px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      z-index: 500;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.85);
+    }
+    .mini-player img {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+    .mini-info {
+      flex: 1;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .mini-info h4 {
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mini-info p {
+      font-size: 11px;
+      color: var(--accent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mini-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .mini-play {
+      background: #fff;
+      color: #000;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      font-size: 15px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Full Screen Apple Music / Spotify Style Player */
+    #fullPlayer {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, #1b2820 0%, #08080a 65%);
+      z-index: 2000;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 20px 36px;
+    }
+    .fp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .fp-top button {
+      background: rgba(255,255,255,0.1);
+      border: none;
+      color: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .fp-capsule-badge {
+      background: #000;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    .fp-art-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 15px 0;
+    }
+    .fp-art-wrap img {
+      width: 260px;
+      height: 260px;
+      border-radius: 20px;
+      object-fit: cover;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .fp-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .fp-titles { flex: 1; overflow: hidden; padding-right: 10px; }
+    .fp-titles h2 { font-size: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fp-titles p { font-size: 14px; color: var(--text-secondary); margin-top: 4px; }
+
+    /* Live Ticker / Lyrics-like Status Box */
+    .live-status-box {
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--gold);
+      text-align: center;
+      border: 1px solid rgba(255, 215, 0, 0.2);
+    }
+
+    .fp-progress input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 5px;
+      cursor: pointer;
+    }
+    .fp-times {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
+    .fp-controls {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin-top: 15px;
+    }
+    .fp-controls button {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 26px;
+      cursor: pointer;
+    }
+    .fp-controls .fp-main-play {
+      background: var(--accent);
+      color: #000;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      font-size: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 25px var(--accent-glow);
+    }
+
+    /* Bottom Navigation Bar (5 Items) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: rgba(12, 12, 15, 0.96);
+      backdrop-filter: blur(15px);
+      border-top: 1px solid #1f1f26;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 600;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--text-secondary);
+      font-size: 10px;
+      cursor: pointer;
+      flex: 1;
+      padding: 6px 0;
+    }
+    .nav-item span.nav-icon { font-size: 19px; }
+    .nav-item.active { color: var(--accent); font-weight: 600; }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--text-secondary);
+      padding: 40px 20px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Private PIN Security Screen -->
+  <div id="lockScreen">
+    <div class="lock-card">
+      <h2>JI MUSIC</h2>
+      <p>Private Dark Edition • Balaji M</p>
+      <input type="password" id="pinInput" maxlength="4" placeholder="••••" inputmode="numeric" />
+      <button onclick="unlockApp()">UNLOCK PLAYER</button>
+      <p id="pinError" style="color:var(--danger); margin-top:12px; display:none;">தவறான PIN! அணுகல் மறுக்கப்பட்டது.</p>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <div class="logo-badge">JI</div>
+      <h1>Music</h1>
+    </div>
+    <div class="header-actions">
+      <button class="timer-btn" id="sleepTimerBtn" onclick="cycleSleepTimer()">⏱ Sleep: Off</button>
+    </div>
+  </header>
+
+  <!-- 1. HOME TAB -->
+  <section id="tab-home" class="tab-section active">
+    <div class="section-title">வணக்கம் பாலாஜி 👋</div>
+    <div class="chips">
+      <div class="chip active" onclick="loadHomeFeed('Latest Tamil Hits 2026', this)">Tamil Hits</div>
+      <div class="chip" onclick="loadHomeFeed('Thalapathy Vijay Songs', this)">Thalapathy</div>
+      <div class="chip" onclick="loadHomeFeed('Latest Telugu Hits 2026', this)">Telugu Hits</div>
+      <div class="chip" onclick="loadHomeFeed('Anirudh Ravichander Hits', this)">Anirudh</div>
+      <div class="chip" onclick="loadHomeFeed('AR Rahman Tamil Melody', this)">AR Rahman</div>
+      <div class="chip" onclick="loadHomeFeed('Top English Pop Hits', this)">English</div>
+      <div class="chip" onclick="loadHomeFeed('Bollywood Top Hits', this)">Hindi</div>
+    </div>
+    <div id="homeList" class="song-list"></div>
+  </section>
+
+  <!-- 2. SEARCH TAB -->
+  <section id="tab-search" class="tab-section">
+    <div class="section-title">பாடல்களைத் தேடுங்கள்</div>
+    <div class="search-container">
+      <input type="text" id="searchInput" placeholder="பாடல், படம் அல்லது பாடகர் பெயர்..." onkeypress="if(event.key==='Enter') executeSearch()" />
+      <button onclick="executeSearch()">தேடு</button>
+    </div>
+    <div id="searchList" class="song-list">
+      <div class="empty-msg">தமிழ், தெலுங்கு, இந்தி, ஆங்கிலம் என எந்தப் பாட்டையும் மேலே டைப் செய்து கேளுங்கள்!</div>
+    </div>
+  </section>
+
+  <!-- 3. LIKES TAB -->
+  <section id="tab-likes" class="tab-section">
+    <div class="section-title">பிடித்த பாடல்கள் (Likes) ❤️</div>
+    <div id="likesList" class="song-list"></div>
+  </section>
+
+  <!-- 4. DOWNLOADS TAB -->
+  <section id="tab-downloads" class="tab-section">
+    <div class="section-title">டவுன்லோடுகள் (Saved) ⬇️</div>
+    <p style="font-size:12px; color:var(--text-secondary); margin-bottom:12px;">போன் ஸ்டோரேஜ் வீணாகாமல் இங்கே சேமிக்கப்படும் பாடல்கள்.</p>
+    <div id="downloadsList" class="song-list"></div>
+  </section>
+
+  <!-- 5. LIBRARY TAB -->
+  <section id="tab-library" class="tab-section">
+    <div class="section-title">உங்கள் லைப்ரரி (Library) 📚</div>
+    <div id="libraryStats" style="background:var(--bg-card); padding:14px; border-radius:12px; margin-bottom:14px; border:1px solid #22222a; font-size:13px;"></div>
+    <div id="libraryList" class="song-list"></div>
+  </section>
+
+  <!-- Mini Player -->
+  <div id="miniPlayer" class="mini-player">
+    <img id="miniImg" src="" alt="" onclick="openFullPlayer()" />
+    <div class="mini-info" onclick="openFullPlayer()">
+      <h4 id="miniTitle">Song Name</h4>
+      <p id="miniStatus">● Playing in Live Capsule</p>
+    </div>
+    <div class="mini-controls">
+      <button class="icon-btn" id="miniLikeBtn" onclick="toggleLikeCurrent()">♡</button>
+      <button class="mini-play" id="miniPlayBtn" onclick="togglePlay()">⏸</button>
+    </div>
+  </div>
+
+  <!-- Full Screen Player -->
+  <div id="fullPlayer">
+    <div class="fp-top">
+      <button onclick="closeFullPlayer()">⌄</button>
+      <div class="fp-capsule-badge">● JI LIVE CAPSULE ACTIVE</div>
+      <button onclick="downloadCurrentFile()" title="Save MP3">⬇</button>
+    </div>
+
+    <div class="fp-art-wrap">
+      <img id="fpImg" src="" alt="Album Art" />
+    </div>
+
+    <div>
+      <div class="fp-meta-row">
+        <div class="fp-titles">
+          <h2 id="fpTitle">Song Title</h2>
+          <p id="fpArtist">Artist Name</p>
+        </div>
+        <button class="icon-btn" style="font-size:26px;" id="fpLikeBtn" onclick="toggleLikeCurrent()">♡</button>
+      </div>
+
+      <!-- Live Typing / Now Playing Dynamic Status -->
+      <div class="live-status-box" id="liveTypingText">
+        ♪ இப்போது ஒலிக்கிறது...
+      </div>
+
+      <div class="fp-progress">
+        <input type="range" id="seekBar" value="0" min="0" max="100" oninput="seekAudio()" />
+        <div class="fp-times">
+          <span id="currTime">0:00</span>
+          <span id="durTime">0:00</span>
+        </div>
+      </div>
+
+      <div class="fp-controls">
+        <button id="repeatBtn" onclick="toggleRepeat()" style="font-size:20px; color:var(--text-secondary);">🔁</button>
+        <button onclick="prevSong()">⏮</button>
+        <button class="fp-main-play" id="fpPlayBtn" onclick="togglePlay()">⏸</button>
+        <button onclick="nextSong()">⏭</button>
+        <button onclick="saveCurrentToDownloads()" style="font-size:20px; color:var(--accent);">📥</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation Bar (5 Tabs) -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" onclick="switchTab('home', this)">
+      <span class="nav-icon">🏠</span>
+      <span>Home</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('search', this)">
+      <span class="nav-icon">🔍</span>
+      <span>Search</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('likes', this)">
+      <span class="nav-icon">❤️</span>
+      <span>Likes</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('downloads', this)">
+      <span class="nav-icon">⬇️</span>
+      <span>Download</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('library', this)">
+      <span class="nav-icon">📚</span>
+      <span>Library</span>
+    </div>
+  </nav>
+
+  <audio id="audioPlayer" crossorigin="anonymous"></audio>
+
+  <script>
+    // 1. PRIVATE PIN ACCESS (Secret PIN: 2026)
+    const SECRET_PIN = "2026";
+    if (localStorage.getItem("ji_music_auth") === "true") {
+      document.getElementById("lockScreen").style.display = "none";
+    }
+    function unlockApp() {
+      if (document.getElementById("pinInput").value === SECRET_PIN) {
+        localStorage.setItem("ji_music_auth", "true");
+        document.getElementById("lockScreen").style.display = "none";
+      } else {
+        document.getElementById("pinError").style.display = "block";
+      }
+    }
+
+    // 2. STATE & STORAGE
+    const audio = document.getElementById("audioPlayer");
+    let activeQueue = [];
+    let currentIndex = -1;
+    let currentSong = null;
+    let isRepeat = false;
+    let typingInterval = null;
+
+    let likedSongs = JSON.parse(localStorage.getItem("ji_liked_songs") || "[]");
+    let downloadedSongs = JSON.parse(localStorage.getItem("ji_downloaded_songs") || "[]");
+
+    const API_URLS = [
+      "https://saavn.dev/api/search/songs?limit=30&query=",
+      "https://jiosaavn-api-privatecvc2.vercel.app/search/songs?limit=30&query="
+    ];
+
+    window.onload = () => {
+      loadHomeFeed("Latest Tamil Hits 2026");
+      renderSavedTabs();
+    };
+
+    // 3. TAB NAVIGATION
+    function switchTab(tabName, el) {
+      document.querySelectorAll(".tab-section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      document.getElementById(`tab-${tabName}`).classList.add("active");
+      el.classList.add("active");
+      if (tabName === "likes" || tabName === "downloads" || tabName === "library") {
+        renderSavedTabs();
+      }
+    }
+
+    // 4. FETCH SONGS
+    async function fetchMusic(query) {
+      for (let url of API_URLS) {
+        try {
+          const res = await fetch(url + encodeURIComponent(query));
+          const json = await res.json();
+          if (json && json.data && json.data.results) {
+            return json.data.results.map(item => {
+              const img = item.image ? item.image[item.image.length - 1] : {};
+              const dl = item.downloadUrl ? item.downloadUrl[item.downloadUrl.length - 1] : {};
+              const artists = item.artists && item.artists.primary
+                ? item.artists.primary.map(a => a.name).join(", ")
+                : (item.primaryArtists || "
