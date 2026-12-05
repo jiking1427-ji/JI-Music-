@@ -1,30 +1,34 @@
 <!DOCTYPE html>
-<html lang="ta">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>JI Music</title>
+<title>JI Music • Full HD</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
-body{background:#08080a;color:#fff;padding-bottom:130px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+body{background:#08080a;color:#fff;padding-bottom:140px}
 header{background:#111;padding:15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #222}
 .badge{background:#1db954;color:#000;padding:3px 8px;border-radius:6px;font-weight:bold}
 .tab{display:none;padding:15px}
 .tab.active{display:block}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px}
-.chip{background:#1c1c22;color:#fff;border:none;padding:8px 14px;border-radius:20px;white-space:nowrap}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{background:#1c1c22;color:#fff;border:none;padding:8px 14px;border-radius:20px;white-space:nowrap;font-size:13px}
 .chip.active{background:#1db954;color:#000;font-weight:bold}
 .search-box{display:flex;gap:8px;margin-bottom:15px}
-.search-box input{flex:1;padding:12px;border-radius:10px;border:1px solid #333;background:#1c1c22;color:#fff}
+.search-box input{flex:1;padding:12px;border-radius:10px;border:1px solid #333;background:#1c1c22;color:#fff;outline:none}
 .search-box button{padding:0 18px;border-radius:10px;border:none;background:#1db954;color:#000;font-weight:bold}
 .row{display:flex;align-items:center;gap:10px;background:#121216;padding:10px;border-radius:10px;margin-bottom:8px}
-.row img{width:50px;height:50px;border-radius:8px}
+.row img{width:50px;height:50px;border-radius:8px;object-fit:cover}
 .info{flex:1;overflow:hidden}
 .info h4{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.info p{font-size:12px;color:#aaa}
+.info p{font-size:12px;color:#aaa;margin-top:2px}
 .btn{background:none;border:none;color:#fff;font-size:20px;padding:5px}
-.player{position:fixed;bottom:60px;left:5px;right:5px;background:#1c1c24;padding:10px;border-radius:12px;display:none;align-items:center;gap:10px;border:1px solid #1db954}
-.player img{width:42px;height:42px;border-radius:8px}
+.player{position:fixed;bottom:60px;left:5px;right:5px;background:#1c1c24;padding:10px;border-radius:12px;display:none;flex-direction:column;gap:6px;border:1px solid #1db954}
+.p-top{display:flex;align-items:center;gap:10px}
+.p-top img{width:42px;height:42px;border-radius:8px}
+.p-bar{display:flex;align-items:center;gap:8px;font-size:11px;color:#aaa}
+.p-bar input{flex:1;accent-color:#1db954;height:4px}
 .nav{position:fixed;bottom:0;left:0;right:0;height:60px;background:#0c0c0f;display:flex;border-top:1px solid #222}
 .nav button{flex:1;background:none;border:none;color:#888;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .nav button.active{color:#1db954;font-weight:bold}
@@ -34,40 +38,49 @@ header{background:#111;padding:15px;display:flex;justify-content:space-between;a
 
 <header>
   <div><span class="badge">JI</span> <b>Music</b></div>
-  <span style="font-size:11px;color:#ffd700">BALAJI PRIVATE</span>
+  <span style="font-size:11px;color:#ffd700">BALAJI • PRIVATE</span>
 </header>
 
 <div id="home" class="tab active">
-  <h3 style="margin-bottom:12px">வணக்கம் பாலாஜி 👋</h3>
+  <h3 style="margin-bottom:12px">Welcome Back, Balaji</h3>
   <div class="chips">
-    <button class="chip active" onclick="loadSongs('Tamil Hit Songs',this)">Tamil</button>
-    <button class="chip" onclick="loadSongs('Thalapathy Vijay',this)">Vijay</button>
-    <button class="chip" onclick="loadSongs('Telugu Hit Songs',this)">Telugu</button>
-    <button class="chip" onclick="loadSongs('Anirudh Hits',this)">Anirudh</button>
+    <button class="chip active" onclick="loadSongs('Tamil Hit Songs 2026',this)">Tamil Hits</button>
+    <button class="chip" onclick="loadSongs('Thalapathy Vijay Songs',this)">Vijay</button>
+    <button class="chip" onclick="loadSongs('Telugu Hit Songs 2026',this)">Telugu Hits</button>
+    <button class="chip" onclick="loadSongs('Anirudh Ravichander',this)">Anirudh</button>
+    <button class="chip" onclick="loadSongs('AR Rahman Tamil',this)">AR Rahman</button>
     <button class="chip" onclick="loadSongs('English Pop Hits',this)">English</button>
+    <button class="chip" onclick="loadSongs('Bollywood Top Hits',this)">Hindi</button>
   </div>
-  <div id="homeList">லோட் ஆகிறது...</div>
+  <div id="homeList">Loading songs...</div>
 </div>
 
 <div id="search" class="tab">
   <div class="search-box">
-    <input id="qInput" placeholder="பாடல் பெயர்...">
-    <button onclick="doSearch()">தேடு</button>
+    <input id="qInput" placeholder="Search songs, movies, artists..." onkeydown="if(event.key==='Enter')doSearch()">
+    <button onclick="doSearch()">Search</button>
   </div>
   <div id="searchList"></div>
 </div>
 
-<div id="likes" class="tab"><h3 style="margin-bottom:10px">Likes ❤️</h3><div id="likeList"></div></div>
+<div id="likes" class="tab"><h3 style="margin-bottom:10px">Liked Songs ❤️</h3><div id="likeList"></div></div>
 <div id="downloads" class="tab"><h3 style="margin-bottom:10px">Downloads ⬇️</h3><div id="dlList"></div></div>
-<div id="library" class="tab"><h3 style="margin-bottom:10px">Library 📚</h3><div id="libList"></div></div>
+<div id="library" class="tab"><h3 style="margin-bottom:10px">Your Library 📚</h3><div id="libList"></div></div>
 
 <div id="player" class="player">
-  <img id="pImg" src="">
-  <div class="info"><h4 id="pTitle">Song</h4><p id="pArt" style="color:#1db954">Playing...</p></div>
-  <button class="btn" onclick="likeNow()">❤️</button>
-  <button class="btn" onclick="prev()">⏮</button>
-  <button class="btn" id="playBtn" onclick="toggle()">⏸</button>
-  <button class="btn" onclick="next()">⏭</button>
+  <div class="p-top">
+    <img id="pImg" src="">
+    <div class="info"><h4 id="pTitle">Song Title</h4><p id="pArt" style="color:#1db954">Playing Full Song...</p></div>
+    <button class="btn" onclick="likeNow()">❤️</button>
+    <button class="btn" onclick="prev()">⏮</button>
+    <button class="btn" id="playBtn" onclick="toggle()">⏸</button>
+    <button class="btn" onclick="next()">⏭</button>
+  </div>
+  <div class="p-bar">
+    <span id="cTime">0:00</span>
+    <input type="range" id="seek" value="0" min="0" max="100" oninput="aud.currentTime=(this.value/100)*aud.duration">
+    <span id="dTime">0:00</span>
+  </div>
 </div>
 
 <div class="nav">
@@ -96,15 +109,38 @@ function tab(id, el) {
   if (id === 'library') show([...likes, ...dls], 'libList');
 }
 
+function clean(s) { const d = document.createElement('div'); d.innerHTML = s || ''; return d.textContent; }
+
 async function fetchApi(q) {
-  try {
-    const r = await fetch('https://itunes.apple.com/search?media=music&limit=25&country=IN&term=' + encodeURIComponent(q));
-    const d = await r.json();
-    return d.results.map(x => ({
-      id: x.trackId, title: x.trackName, artist: x.artistName,
-      img: x.artworkUrl100.replace('100x100','300x300'), url: x.previewUrl
-    }));
-  } catch (e) { return []; }
+  const endpoints = [
+    'https://saavn.dev/api/search/songs?limit=25&query=',
+    'https://jiosaavn-api-privatecvc2.vercel.app/search/songs?limit=25&query=',
+    'https://saavn.me/search/songs?limit=25&query='
+  ];
+  for (let base of endpoints) {
+    try {
+      const r = await fetch(base + encodeURIComponent(q));
+      const j = await r.json();
+      const results = (j.data && j.data.results) ? j.data.results : (j.results || []);
+      if (results.length > 0) {
+        return results.map(x => {
+          const imgs = x.image || [];
+          const dls = x.downloadUrl || [];
+          const bestImg = imgs[imgs.length - 1] || {};
+          const bestUrl = dls[dls.length - 1] || {};
+          const art = (x.artists && x.artists.primary) ? x.artists.primary.map(a => a.name).join(', ') : (x.primaryArtists || 'Artist');
+          return {
+            id: x.id,
+            title: clean(x.name || x.title),
+            artist: clean(art),
+            img: bestImg.url || bestImg.link || '',
+            url: bestUrl.url || bestUrl.link || ''
+          };
+        }).filter(s => s.url);
+      }
+    } catch (e) {}
+  }
+  return [];
 }
 
 async function loadSongs(q, el) {
@@ -112,7 +148,7 @@ async function loadSongs(q, el) {
     document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
     el.classList.add('active');
   }
-  document.getElementById('homeList').innerHTML = 'பாடல்கள் லோட் ஆகிறது...';
+  document.getElementById('homeList').innerHTML = 'Loading songs...';
   const res = await fetchApi(q);
   show(res, 'homeList');
 }
@@ -120,14 +156,14 @@ async function loadSongs(q, el) {
 async function doSearch() {
   const q = document.getElementById('qInput').value;
   if (!q) return;
-  document.getElementById('searchList').innerHTML = 'தேடுகிறது...';
+  document.getElementById('searchList').innerHTML = 'Searching...';
   const res = await fetchApi(q);
   show(res, 'searchList');
 }
 
 function show(arr, boxId) {
   const box = document.getElementById(boxId);
-  if (!arr.length) { box.innerHTML = 'பாடல்கள் இல்லை.'; return; }
+  if (!arr.length) { box.innerHTML = 'No songs found. Try another search.'; return; }
   box.innerHTML = '';
   arr.forEach((s, i) => {
     const div = document.createElement('div');
@@ -136,8 +172,8 @@ function show(arr, boxId) {
     <button class="btn">❤️</button><button class="btn">⬇️</button>`;
     div.querySelector('img').onclick = () => { list = arr; play(i); };
     div.querySelector('.info').onclick = () => { list = arr; play(i); };
-    div.querySelectorAll('button')[0].onclick = () => { likes.unshift(s); localStorage.setItem('ji_l', JSON.stringify(likes)); alert('Liked!'); };
-    div.querySelectorAll('button')[1].onclick = () => { dls.unshift(s); localStorage.setItem('ji_d', JSON.stringify(dls)); alert('Saved!'); };
+    div.querySelectorAll('button')[0].onclick = () => { likes.unshift(s); localStorage.setItem('ji_l', JSON.stringify(likes)); alert('Added to Likes!'); };
+    div.querySelectorAll('button')[1].onclick = () => { dls.unshift(s); localStorage.setItem('ji_d', JSON.stringify(dls)); alert('Saved to Downloads!'); };
     box.appendChild(div);
   });
 }
@@ -148,10 +184,11 @@ function play(i) {
   document.getElementById('player').style.display = 'flex';
   document.getElementById('pImg').src = cur.img;
   document.getElementById('pTitle').innerText = cur.title;
+  document.getElementById('pArt').innerText = cur.artist;
   document.getElementById('playBtn').innerText = '⏸';
   if ('mediaSession' in navigator) {
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: cur.title, artist: cur.artist, artwork: [{src: cur.img, sizes: '300x300', type: 'image/jpeg'}]
+      title: cur.title, artist: cur.artist, artwork: [{src: cur.img, sizes: '500x500', type: 'image/jpeg'}]
     });
   }
 }
@@ -159,10 +196,18 @@ function play(i) {
 function toggle() { if (aud.paused) { aud.play(); playBtn.innerText='⏸'; } else { aud.pause(); playBtn.innerText='▶'; } }
 function next() { play((idx + 1) % list.length); }
 function prev() { play((idx - 1 + list.length) % list.length); }
-function likeNow() { if (cur) { likes.unshift(cur); localStorage.setItem('ji_l', JSON.stringify(likes)); alert('Liked!'); } }
+function likeNow() { if (cur) { likes.unshift(cur); localStorage.setItem('ji_l', JSON.stringify(likes)); alert('Added to Likes!'); } }
+
+function fmt(t) { const m = Math.floor(t/60), s = Math.floor(t%60); return `${m}:${s<10?'0':''}${s}`; }
+aud.ontimeupdate = () => {
+  if (!aud.duration) return;
+  document.getElementById('seek').value = (aud.currentTime / aud.duration) * 100;
+  document.getElementById('cTime').innerText = fmt(aud.currentTime);
+  document.getElementById('dTime').innerText = fmt(aud.duration);
+};
 aud.onended = next;
 
-loadSongs('Tamil Hit Songs');
+loadSongs('Tamil Hit Songs 2026');
 </script>
 </body>
 </html>
