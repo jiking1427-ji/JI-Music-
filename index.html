@@ -4,89 +4,118 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>JI Music • Balaji Private</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./logo.png">
+<link rel="apple-touch-icon" href="./logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
-body{background:#08080a;color:#fff;padding-bottom:150px}
-header{background:#111;padding:15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #222;position:sticky;top:0;z-index:100}
-.badge{background:#1db954;color:#000;padding:3px 8px;border-radius:6px;font-weight:bold}
-.tab{display:none;padding:15px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,sans-serif}
+body{background:#08080a;color:#f3f4f6;padding-bottom:135px;font-size:13px;line-height:1.35}
+header{background:#101014;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1d1d24;position:sticky;top:0;z-index:100}
+.brand-wrap{display:flex;align-items:center;gap:7px}
+.brand-logo{width:22px;height:22px;border-radius:6px;object-fit:cover;background:#1db954}
+.badge{background:#1db954;color:#000;padding:2px 6px;border-radius:5px;font-weight:700;font-size:11px;letter-spacing:0.3px}
+.brand-title{font-size:14px;font-weight:700;letter-spacing:-0.2px}
+.priv-tag{font-size:9px;font-weight:600;color:#ffd700;letter-spacing:0.6px;background:rgba(255,215,0,0.08);padding:3px 7px;border-radius:999px;border:1px solid rgba(255,215,0,0.22)}
+
+.tab{display:none;padding:10px 12px}
 .tab.active{display:block}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
+.greet{font-size:15px;font-weight:700;margin-bottom:8px;letter-spacing:-0.3px;color:#fff}
+
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:9px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{background:#1c1c22;color:#fff;border:none;padding:8px 14px;border-radius:20px;white-space:nowrap;font-size:13px;cursor:pointer}
-.chip.active{background:#1db954;color:#000;font-weight:bold}
-.search-box{display:flex;gap:8px;margin-bottom:15px}
-.search-box input{flex:1;padding:12px;border-radius:10px;border:1px solid #333;background:#1c1c22;color:#fff;outline:none}
-.search-box button{padding:0 18px;border-radius:10px;border:none;background:#1db954;color:#000;font-weight:bold;cursor:pointer}
-.row{display:flex;align-items:center;gap:12px;background:#121216;padding:10px;border-radius:12px;margin-bottom:8px;border:1px solid #1a1a22}
-.row.playing{border-color:#1db954;background:#112217}
-.art-wrap{width:54px;height:54px;border-radius:10px;overflow:hidden;background:#1c1c24;flex-shrink:0;cursor:pointer}
-.art-wrap img{width:100%;height:100%;object-fit:cover;transition:transform 0.3s}
-.art-wrap img.cropped{transform:scale(1.38)}
+.chip{background:#16161c;color:#cbd5e1;border:1px solid #24242e;padding:5px 11px;border-radius:16px;white-space:nowrap;font-size:11px;font-weight:500;cursor:pointer;transition:0.15s}
+.chip.active{background:#1db954;color:#000;border-color:#1db954;font-weight:700}
+
+.search-box{display:flex;gap:6px;margin-bottom:10px}
+.search-box input{flex:1;padding:8px 11px;border-radius:8px;border:1px solid #282834;background:#15151b;color:#fff;font-size:12px;outline:none}
+.search-box input:focus{border-color:#1db954}
+.search-box button{padding:0 13px;border-radius:8px;border:none;background:#1db954;color:#000;font-weight:700;font-size:12px;cursor:pointer}
+
+.row{display:flex;align-items:center;gap:9px;background:#111116;padding:6px 8px;border-radius:9px;margin-bottom:6px;border:1px solid #191922}
+.row.playing{border-color:#1db954;background:#0f2015}
+.art-wrap{width:40px;height:40px;border-radius:7px;overflow:hidden;background:#191922;flex-shrink:0;cursor:pointer}
+.art-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.art-wrap img.cropped{transform:scale(1.35)}
 .info{flex:1;min-width:0;overflow:hidden;cursor:pointer}
-.info h4{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.info p{font-size:12px;color:#1db954;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.btn{background:none;border:none;color:#fff;font-size:18px;padding:4px;cursor:pointer;flex-shrink:0}
+.info h4{font-size:12.5px;font-weight:600;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info p{font-size:10.5px;font-weight:500;color:#1db954;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{background:none;border:none;color:#cbd5e1;font-size:14px;padding:4px 5px;cursor:pointer;flex-shrink:0;line-height:1}
+.btn:active{transform:scale(0.9)}
 
 #audioEngine{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px}
 
-.player{position:fixed;bottom:60px;left:5px;right:5px;background:#181820;padding:10px 12px;border-radius:14px;display:none;flex-direction:column;gap:8px;border:1px solid #1db954;z-index:500;box-shadow:0 8px 25px rgba(0,0,0,0.85)}
+.player{position:fixed;bottom:54px;left:8px;right:8px;background:#15151c;padding:7px 10px;border-radius:11px;display:none;flex-direction:column;gap:5px;border:1px solid rgba(29,185,84,0.65);z-index:500;box-shadow:0 6px 20px rgba(0,0,0,0.8)}
 .p-top{display:flex;align-items:center;gap:8px}
-.p-disc{width:44px;height:44px;border-radius:50%;overflow:hidden;border:2px solid #ffd700;flex-shrink:0}
-.p-disc img{width:100%;height:100%;object-fit:cover}
-.p-disc img.cropped{transform:scale(1.38)}
+.p-disc{width:34px;height:34px;border-radius:50%;overflow:hidden;border:1.5px solid #ffd700;flex-shrink:0}
+.p-disc img{width:100%;height:100%;object-fit:cover;display:block}
+.p-disc img.cropped{transform:scale(1.35)}
 .spin{animation:rot 10s linear infinite}
 @keyframes rot{100%{transform:rotate(360deg)}}
-.p-bar{display:flex;align-items:center;gap:8px;font-size:11px;color:#aaa}
-.p-bar input{flex:1;accent-color:#1db954;height:4px}
+.p-info{flex:1;min-width:0;overflow:hidden}
+.p-info h4{font-size:12px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-info p{font-size:10px;color:#1db954;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-btn{background:none;border:none;color:#fff;font-size:14px;padding:3px 4px;cursor:pointer;flex-shrink:0}
+.p-play{background:#1db954;color:#000;width:28px;height:28px;border-radius:50%;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;border:none;cursor:pointer;flex-shrink:0}
+.p-bar{display:flex;align-items:center;gap:6px;font-size:9.5px;color:#94a3b8;font-weight:500}
+.p-bar input{flex:1;accent-color:#1db954;height:3px;cursor:pointer}
 
-.nav{position:fixed;bottom:0;left:0;right:0;height:60px;background:#0c0c0f;display:flex;border-top:1px solid #222;z-index:600}
-.nav button{flex:1;background:none;border:none;color:#888;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
-.nav button.active{color:#1db954;font-weight:bold}
+.nav{position:fixed;bottom:0;left:0;right:0;height:48px;background:#0b0b0e;display:flex;border-top:1px solid #1b1b22;z-index:600}
+.nav button{flex:1;background:none;border:none;color:#71717a;font-size:9.5px;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.nav button span.ico{font-size:13px;line-height:1}
+.nav button.active{color:#1db954;font-weight:700}
+.sec-title{font-size:13px;font-weight:700;margin-bottom:8px;color:#f1f5f9}
+.empty-msg{font-size:11.5px;color:#94a3b8;padding:12px 4px}
 </style>
 </head>
 <body>
 
 <header>
-  <div><span class="badge">JI</span> <b>Music</b></div>
-  <span style="font-size:11px;color:#ffd700">BALAJI • PRIVATE</span>
+  <div class="brand-wrap">
+    <img src="./logo.png" class="brand-logo" onerror="this.style.display='none'">
+    <span class="badge">JI</span>
+    <span class="brand-title">Music</span>
+  </div>
+  <span class="priv-tag">BALAJI • PRIVATE</span>
 </header>
 
 <div id="home" class="tab active">
-  <h3 style="margin-bottom:12px">Welcome Back, Balaji</h3>
+  <div class="greet">Welcome Back, Balaji</div>
   <div class="chips">
     <button class="chip active" onclick="loadSongs('Tamil Single Song',this)">Tamil Hits</button>
     <button class="chip" onclick="loadSongs('Thalapathy Vijay Song',this)">Thalapathy</button>
     <button class="chip" onclick="loadSongs('TVK Vijay Song',this)">TVK Songs</button>
-    <button class="chip" onclick="loadSongs('Telugu Single Song',this)">Telugu Hits</button>
     <button class="chip" onclick="loadSongs('Anirudh Single Song',this)">Anirudh</button>
-    <button class="chip" onclick="loadSongs('English Pop Song',this)">English</button>
+    <button class="chip" onclick="loadSongs('AR Rahman Tamil Song',this)">A.R. Rahman</button>
+    <button class="chip" onclick="loadSongs('Telugu Single Song',this)">Telugu Hits</button>
   </div>
-  <div id="homeList">Loading songs...</div>
+  <div id="homeList" class="empty-msg">Loading songs...</div>
 </div>
 
 <div id="search" class="tab">
   <div class="search-box">
-    <input id="qInput" placeholder="Search song or movie name..." onkeydown="if(event.key==='Enter')doSearch()">
+    <input id="qInput" placeholder="Search song, movie, artist..." onkeydown="if(event.key==='Enter')doSearch()">
     <button onclick="doSearch()">Search</button>
   </div>
-  <div id="searchList"></div>
+  <div id="searchList" class="empty-msg"></div>
 </div>
 
-<div id="likes" class="tab"><h3 style="margin-bottom:10px">Liked Songs ❤️</h3><div id="likeList"></div></div>
-<div id="downloads" class="tab"><h3 style="margin-bottom:10px">Downloads ⬇️</h3><div id="dlList"></div></div>
-<div id="library" class="tab"><h3 style="margin-bottom:10px">Your Library 📚</h3><div id="libList"></div></div>
+<div id="likes" class="tab"><div class="sec-title">Liked Songs</div><div id="likeList" class="empty-msg"></div></div>
+<div id="downloads" class="tab"><div class="sec-title">Downloads</div><div id="dlList" class="empty-msg"></div></div>
+<div id="library" class="tab"><div class="sec-title">Your Library</div><div id="libList" class="empty-msg"></div></div>
 
 <div id="audioEngine"><div id="streamFrame"></div></div>
 
 <div id="player" class="player">
   <div class="p-top">
     <div id="pDisc" class="p-disc"><img id="pImg" src=""></div>
-    <div class="info"><h4 id="pTitle">Song Title</h4><p id="pArt">● JI Audio HD</p></div>
-    <button class="btn" onclick="likeNow()">❤️</button>
-    <button class="btn" onclick="prev()">⏮</button>
-    <button class="btn" id="playBtn" onclick="toggle()">⏸</button>
-    <button class="btn" onclick="next()">⏭</button>
+    <div class="p-info"><h4 id="pTitle">Song Title</h4><p id="pArt">JI Audio HD</p></div>
+    <button class="p-btn" onclick="likeNow()">♡</button>
+    <button class="p-btn" onclick="prev()">⏮</button>
+    <button class="p-play" id="playBtn" onclick="toggle()">⏸</button>
+    <button class="p-btn" onclick="next()">⏭</button>
   </div>
   <div class="p-bar">
     <span id="cTime">0:00</span>
@@ -96,11 +125,11 @@ header{background:#111;padding:15px;display:flex;justify-content:space-between;a
 </div>
 
 <div class="nav">
-  <button class="active" onclick="tab('home',this)">🏠<br>Home</button>
-  <button onclick="tab('search',this)">🔍<br>Search</button>
-  <button onclick="tab('likes',this)">❤️<br>Likes</button>
-  <button onclick="tab('downloads',this)">⬇️<br>Download</button>
-  <button onclick="tab('library',this)">📚<br>Library</button>
+  <button class="active" onclick="tab('home',this)"><span class="ico">🏠</span><span>Home</span></button>
+  <button onclick="tab('search',this)"><span class="ico">🔍</span><span>Search</span></button>
+  <button onclick="tab('likes',this)"><span class="ico">♡</span><span>Likes</span></button>
+  <button onclick="tab('downloads',this)"><span class="ico">↓</span><span>Download</span></button>
+  <button onclick="tab('library',this)"><span class="ico">☰</span><span>Library</span></button>
 </div>
 
 <script src="https://www.youtube.com/iframe_api"></script>
@@ -118,6 +147,7 @@ function onYouTubeIframeAPIReady() {
       onStateChange: (e) => {
         if (e.data === YT.PlayerState.PLAYING) {
           if (playerObj.getDuration && playerObj.getDuration() > 540) { next(); return; }
+          if (playerObj.setPlaybackQuality) playerObj.setPlaybackQuality('small');
           document.getElementById('playBtn').innerText = '⏸';
           document.getElementById('pDisc').classList.add('spin');
         }
@@ -161,17 +191,13 @@ async function upgradeToSquareCover(song, imgEl) {
     const r = await fetch(`https://itunes.apple.com/search?media=music&limit=1&country=IN&term=${encodeURIComponent(song.title)}`);
     const d = await r.json();
     if (d.results && d.results[0] && d.results[0].artworkUrl100) {
-      const squareHd = d.results[0].artworkUrl100.replace('100x100bb', '600x600bb');
+      const squareHd = d.results[0].artworkUrl100.replace('100x100bb', '400x400bb');
       song.img = squareHd;
       song.isSquare = true;
-      if (imgEl) {
-        imgEl.src = squareHd;
-        imgEl.classList.remove('cropped');
-      }
+      if (imgEl) { imgEl.src = squareHd; imgEl.classList.remove('cropped'); }
       if (cur && cur.id === song.id) {
         const pImg = document.getElementById('pImg');
-        pImg.src = squareHd;
-        pImg.classList.remove('cropped');
+        pImg.src = squareHd; pImg.classList.remove('cropped');
       }
     }
   } catch (e) {}
@@ -197,7 +223,7 @@ async function fetchMedia(q) {
             return {
               id: vid,
               title: cleanTitle(x.title),
-              artist: 'JI Single Track',
+              artist: 'JI Audio HD',
               img: `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`,
               isSquare: false
             };
@@ -220,7 +246,7 @@ async function fetchMedia(q) {
         results.push({
           id: m[1],
           title: cleanTitle(rawT),
-          artist: 'JI Single Track',
+          artist: 'JI Audio HD',
           img: `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg`,
           isSquare: false
         });
@@ -237,7 +263,7 @@ async function loadSongs(q, el) {
     document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
     el.classList.add('active');
   }
-  document.getElementById('homeList').innerHTML = 'Loading songs...';
+  document.getElementById('homeList').innerHTML = '<div class="empty-msg">Loading songs...</div>';
   const res = await fetchMedia(q);
   show(res, 'homeList');
 }
@@ -245,33 +271,33 @@ async function loadSongs(q, el) {
 async function doSearch() {
   const q = document.getElementById('qInput').value.trim();
   if (!q) return;
-  document.getElementById('searchList').innerHTML = 'Searching songs...';
+  document.getElementById('searchList').innerHTML = '<div class="empty-msg">Searching songs...</div>';
   const res = await fetchMedia(q);
   show(res, 'searchList');
 }
 
 function show(arr, boxId) {
   const box = document.getElementById(boxId);
-  if (!arr.length) { box.innerHTML = 'No songs found. Try another search.'; return; }
+  if (!arr.length) { box.innerHTML = '<div class="empty-msg">No songs found. Try another keyword.</div>'; return; }
   box.innerHTML = '';
   arr.forEach((s, i) => {
     const div = document.createElement('div');
     div.className = 'row' + (cur && cur.id === s.id ? ' playing' : '');
     div.innerHTML = `<div class="art-wrap"><img src="${s.img}" class="${s.isSquare ? '' : 'cropped'}"></div>
     <div class="info"><h4>${s.title}</h4><p>${s.artist}</p></div>
-    <button class="btn">❤️</button><button class="btn">⬇️</button>`;
+    <button class="btn">♡</button><button class="btn">↓</button>`;
     const imgEl = div.querySelector('img');
     if (!s.isSquare) upgradeToSquareCover(s, imgEl);
 
-    div.querySelector('.art-wrap').onclick = () => { list = arr; play(i); };
-    div.querySelector('.info').onclick = () => { list = arr; play(i); };
-    div.querySelectorAll('button')[0].onclick = () => {
+    div.querySelector('.art-wrap').onclick = (e) => { e.preventDefault(); list = arr; play(i); };
+    div.querySelector('.info').onclick = (e) => { e.preventDefault(); list = arr; play(i); };
+    div.querySelectorAll('button')[0].onclick = (e) => {
+      e.stopPropagation();
       if (!likes.some(x => x.id === s.id)) { likes.unshift(s); localStorage.setItem('ji_m_l', JSON.stringify(likes)); }
-      alert('Added to Likes!');
     };
-    div.querySelectorAll('button')[1].onclick = () => {
+    div.querySelectorAll('button')[1].onclick = (e) => {
+      e.stopPropagation();
       if (!dls.some(x => x.id === s.id)) { dls.unshift(s); localStorage.setItem('ji_m_d', JSON.stringify(dls)); }
-      alert('Saved to Downloads!');
     };
     box.appendChild(div);
   });
@@ -287,17 +313,17 @@ function play(i) {
   else pImg.classList.add('cropped');
 
   document.getElementById('pTitle').innerText = cur.title;
-  document.getElementById('pArt').innerText = '● JI Audio HD';
+  document.getElementById('pArt').innerText = cur.artist;
 
   if (playerReady && playerObj.loadVideoById) {
     playerObj.loadVideoById(cur.id);
-    if (playerObj.setPlaybackQuality) playerObj.setPlaybackQuality('small');
+    if (playerObj.setVolume) { playerObj.unMute(); playerObj.setVolume(100); }
   }
 
   if ('mediaSession' in navigator) {
     navigator.mediaSession.metadata = new MediaMetadata({
       title: cur.title, artist: 'JI Music', album: 'JI Music',
-      artwork: [{src: cur.img, sizes: '600x600', type: 'image/jpeg'}]
+      artwork: [{src: cur.img, sizes: '400x400', type: 'image/jpeg'}]
     });
     navigator.mediaSession.setActionHandler('play', () => playerObj.playVideo());
     navigator.mediaSession.setActionHandler('pause', () => playerObj.pauseVideo());
@@ -315,7 +341,7 @@ function next() { if (list.length) play((idx + 1) % list.length); }
 function prev() { if (list.length) play((idx - 1 + list.length) % list.length); }
 function likeNow() {
   if (cur && !likes.some(x => x.id === cur.id)) {
-    likes.unshift(cur); localStorage.setItem('ji_m_l', JSON.stringify(likes)); alert('Added to Likes!');
+    likes.unshift(cur); localStorage.setItem('ji_m_l', JSON.stringify(likes));
   }
 }
 
